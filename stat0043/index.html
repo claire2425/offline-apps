@@ -28,13 +28,13 @@ button{margin-top:12px;width:100%;font:inherit;font-weight:600;padding:10px;bord
 </main>
 <script>
 (function(){
-var SALT="TAQOvEqIMlDp32g6LSDV/Q==",IV="UOR6ya+S2XVBKNfO",IT=310000,KEY="stat0043-key-v1";
+var SALT="TAQOvEqIMlDp32g6LSDV/Q==",IV="5DcG+z6wRGjdvvAD",IT=310000,KEY="stat0043-key-v1";
 function b(s){var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
 function hex(a){return Array.prototype.map.call(new Uint8Array(a),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
 function unhex(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 function show(raw){
-  return fetch("reader-v4.enc").then(function(r){if(!r.ok)throw new Error("net");return r.arrayBuffer()}).then(function(ct){
+  return fetch("reader-v5.enc").then(function(r){if(!r.ok)throw new Error("net");return r.arrayBuffer()}).then(function(ct){
     return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:b(IV)},k,ct)})
   }).then(function(pt){var h=new TextDecoder().decode(pt);document.open();document.write(h);document.close()});
 }
