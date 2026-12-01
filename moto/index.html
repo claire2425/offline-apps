@@ -252,7 +252,7 @@ footer a{color:inherit}
   <div id="store-warn"></div>
   <div id="resume" class="small muted"></div>
   <div class="card qcard" id="pq"><p class="muted">題庫載入中…</p></div>
-  <p class="small muted">鍵盤：<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 作答，<kbd>Enter</kbd> 下一題。作答後會顯示解析。每一題的對錯、背題模式看過的題目都會記下來，在「紀錄」頁可以查。答錯的題目會自動進錯題本，在錯題本裡答對就會移除。關掉「隨機出題」時，會記住每個分類做到哪一題。</p>
+  <p class="small muted">鍵盤：<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 作答，<kbd>Enter</kbd> 下一題，<kbd>←</kbd> 上一題。作答後會顯示解析。每一題的對錯、背題模式看過的題目都會記下來，在「紀錄」頁可以查。答錯的題目會自動進錯題本，在錯題本裡答對就會移除。關掉「隨機出題」時，會記住每個分類做到哪一題。</p>
 </section>
 
 <!-- ===== 模擬考 ===== -->
@@ -321,6 +321,7 @@ footer a{color:inherit}
 </section>
 
 <footer>
+  <p class="num" id="ver">版本 2026-12-01 c</p>
   <p>題庫：交通部公路局「機車駕照筆試題庫」（115.1 版，808 題）、「機車危險感知影片選擇題」（126 題）、「機車情境式題目」（120 題）。路考扣分：公路局「普通重型及輕型機車駕駛人路考評分基準與成績紀錄表」（113 年 5 月 1 日修正版）。題目與答案是官方的；解析是另外撰寫的說明，不是官方內容，罰鍰金額等數字以題目和現行法規為準。標誌圖片題沒有解析。規定可能更新，以監理所現場公告為準。作答紀錄只存在這台裝置的瀏覽器裡。這個網頁可以加到主畫面或桌面，開過一次之後離線也能用。</p>
 </footer>
 </main>
@@ -400,7 +401,7 @@ function renderStats(){
 }
 
 /* ---------- 刷題 ---------- */
-var P={cat:"all",pool:[],i:0,answered:null};
+var P={cat:"all",pool:[],i:0,answered:null,done:{}};
 function inCat(q,c){return c==="all"||(c==="wrong"?!!S.wrong[q.id]:q.g===c)}
 function renderCats(){
   var box=$("#cats");box.innerHTML="";
@@ -415,7 +416,7 @@ function buildPool(fromStart){
   if($("#t-new").checked)a=a.filter(function(q){return !S.seen[q.id]&&!S.view[q.id]});
   var rnd=$("#t-random").checked;
   if(rnd)a=shuffle(a);
-  P.pool=a;P.i=0;P.answered=null;P.resumed=false;
+  P.pool=a;P.i=0;P.answered=null;P.resumed=false;P.done={};
   if(!rnd&&!fromStart&&S.pos[P.cat]){for(var k=0;k<a.length;k++){if(a[k].id===S.pos[P.cat]){P.i=k;P.resumed=k>0;break}}}
   S.opt={cat:P.cat,random:rnd,fresh:$("#t-new").checked,peek:$("#t-peek").checked};save();
   renderQ();
@@ -455,15 +456,17 @@ function renderQ(){
   var foot=el("div",{class:"qfoot"});
   if(P.answered!==null)foot.appendChild(el("span",{class:"verdict "+(P.answered===q.a?"ok":"no"),text:P.answered===q.a?"答對了":"答錯了，正確答案是 ("+q.a+")"}));
   else foot.appendChild(el("span",{class:"small muted",text:peek?"綠色是正確答案":""}));
+  var pb=el("button",{class:"btn",id:"prev",text:"上一題",onclick:prev});pb.disabled=P.i===0;
   var nb=el("button",{class:"btn"+(P.answered!==null||peek?" primary":""),id:"next",text:P.answered!==null||peek?"下一題":"跳過",onclick:next});
-  foot.appendChild(nb);box.appendChild(foot);
+  foot.appendChild(el("div",{class:"row"},[pb,nb]));box.appendChild(foot);
   if(P.answered!==null)nb.focus();
 }
 function answer(n){
   if(P.answered!==null||P.i>=P.pool.length)return;
-  var q=P.pool[P.i];P.answered=n;record(q,n===q.a,P.cat==="wrong");renderQ();
+  var q=P.pool[P.i];P.answered=n;P.done[P.i]=n;record(q,n===q.a,P.cat==="wrong");renderQ();
 }
-function next(){if(P.i<P.pool.length){P.i++;P.answered=null;renderQ()}}
+function next(){if(P.i<P.pool.length){P.i++;P.answered=P.done[P.i]===undefined?null:P.done[P.i];renderQ()}}
+function prev(){if(P.i>0){P.i--;P.answered=P.done[P.i]===undefined?null:P.done[P.i];renderQ()}}
 ["t-random","t-new"].forEach(function(id){$("#"+id).addEventListener("change",function(){buildPool()})});
 $("#t-peek").addEventListener("change",function(){S.opt.peek=$("#t-peek").checked;save();renderQ()});
 if(S.opt.cat&&CATNAME[S.opt.cat])P.cat=S.opt.cat;
@@ -623,6 +626,7 @@ document.addEventListener("keydown",function(e){
   if(cur==="practice"){
     if(e.key>="1"&&e.key<="3"){answer(+e.key);e.preventDefault()}
     else if(e.key==="Enter"||e.key==="ArrowRight"){next();e.preventDefault()}
+    else if(e.key==="ArrowLeft"){prev();e.preventDefault()}
   }else if(cur==="mock"&&M&&!M.done){
     if(e.key>="1"&&e.key<="3"){mockPick(+e.key);e.preventDefault()}
     else if(e.key==="ArrowRight"&&M.i<49){M.i++;mockRender()}
@@ -737,6 +741,6 @@ fetch("questions.json").then(function(r){if(!r.ok)throw new Error(r.status);retu
 });
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){r.update().catch(function(){})}).catch(function(){})})}</script>
 </body>
 </html>
