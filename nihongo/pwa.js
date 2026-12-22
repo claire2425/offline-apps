@@ -1,5 +1,5 @@
 // Offline support. A new version is fetched in the background and shown as soon as it is ready.
-const BUILD = '2026/12/23 03:53';
+const BUILD = '2026/12/23 05:50';
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, had = !!sw.controller;
   let reg = null, last = 0, touched = false, asked = false, ready = false;
@@ -10,7 +10,7 @@ if ('serviceWorker' in navigator) {
   };
   const swap = () => {
     try {
-      if (Date.now() - (+sessionStorage.getItem('nihongo-swap') || 0) < 15000) return;
+      if (Date.now() - (+sessionStorage.getItem('nihongo-swap') || 0) < 15000) return offer();
       sessionStorage.setItem('nihongo-swap', Date.now());
     } catch (e) { /* storage may be blocked */ }
     location.reload();

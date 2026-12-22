@@ -2,24 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>日語列車</title>
+<title>雪日語</title>
 <meta name="description" content="從五十音開始，一站一站學到 N1 的日文 App：假名描寫、單字、文法、敬語、旅行會話和驗收，可以離線使用。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#0a6a55">
+<meta name="theme-color" content="#cfe0fa" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#16213f" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="日語列車">
+<meta name="apple-mobile-web-app-title" content="雪日語">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;
---snow:light-dark(#fff,#0d1a16);--mint:light-dark(#e6f3ee,#15281f);--ink:light-dark(#11241f,#eaf4f0);--sub:light-dark(#4c645c,#a3bbb2);--rule:light-dark(#cde0d8,#2a4339);
---green:light-dark(#0a6a55,#3fb898);--field:light-dark(#0a6a55,#0c4436);--onfield:#fff;--pink:light-dark(#d62f68,#ff7fa8);--pinkf:#e23d74;--pinkbg:light-dark(#fdeaf0,#3a1a27);--okbg:light-dark(#dcf2e9,#123b2e);
---T:#d62f68;--N3:#1f8d6c;--N2:#0a6a55;--N1:#14433a;--K:#6a4b9e;
+--bg:light-dark(#f5f8fe,#0d1424);--snow:light-dark(#fff,#151e33);--mint:light-dark(#e8f0fc,#1f2b47);--ink:light-dark(#1b2a49,#e9effb);--sub:light-dark(#53617d,#a9b6d0);--rule:light-dark(#d8e2f1,#2e3b59);
+--green:light-dark(#2a58b6,#95b7ff);--field:light-dark(#2f60c3,#3557a3);--onfield:#fff;--ok:light-dark(#1b7a4f,#63d39f);--okbg:light-dark(#e4f4eb,#16352b);--pink:light-dark(#c93554,#ff9fb0);--pinkf:#d8456a;--pinkbg:light-dark(#fdedf1,#3b2132);--sun:#ffc94d;--onsun:#1b2a49;--sunbg:light-dark(#fff5da,#383018);
+--s0:light-dark(#e3eaf8,#2c3981);
 --ja:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;--zh:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.6 var(--zh);overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--zh);overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 :lang(ja){font-family:var(--ja)}h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}rt{font-size:.52em;font-weight:500;color:var(--sub);user-select:none}ruby{ruby-align:center}.nofuri rt{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -28,10 +29,8 @@ body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.6 var(--zh);ov
 </head>
 <body>
 <div id="app">
-<header class="scene" id="boot">
-<svg viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="390" height="250" fill="#0a6a55"/><circle cx="292" cy="74" r="34" fill="#e23d74"/><path d="M0 170 70 96l34 34 62-78 58 70 40-36 60 62 66-44v190H0z" fill="#fff"/></svg>
-<div class="hi"><h1>日語列車</h1><p>從五十音，一站一站開到 N1</p></div>
-</header>
+<header class="scene" id="boot"><img class="d" src="img/hero.webp" alt=""><img class="n" src="img/hero-d.webp" alt="" loading="lazy">
+<div class="hi"><h1>雪日語</h1><p>跟雪兔一起，從五十音開到 N1</p></div></header>
 <p class="loading" id="loading">正在載入教材…</p>
 </div>
 <nav id="tabs" aria-label="主選單"></nav>

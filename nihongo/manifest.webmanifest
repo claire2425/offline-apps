@@ -1,13 +1,13 @@
 {
-  "name": "日語列車",
-  "short_name": "日語列車",
+  "name": "雪日語",
+  "short_name": "雪日語",
   "description": "從五十音開始，一站一站學到 N1 的日文 App：假名描寫、單字、文法、敬語、旅行會話和驗收，可以離線使用。",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a6a55",
-  "theme_color": "#0a6a55",
+  "background_color": "#f5f8fe",
+  "theme_color": "#cfe0fa",
   "lang": "zh-Hant",
   "icons": [
     {
