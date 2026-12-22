@@ -1,5 +1,5 @@
 // Offline support. A new version is fetched in the background and shown as soon as it is ready.
-const BUILD = '2026/12/22 22:40';
+const BUILD = '2026/12/22 22:48';
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, had = !!sw.controller;
   let reg = null, last = 0, touched = false, asked = false, ready = false;
@@ -16,7 +16,7 @@ if ('serviceWorker' in navigator) {
     location.reload();
   };
   // Never interrupt a lesson: reload by itself only before the first tap, otherwise offer a button.
-  const busy = () => document.body.classList.contains('full') || !document.getElementById('sheet').hidden || document.getElementById('show');
+  const busy = () => document.body.classList.contains('full') || (!document.getElementById('sheet').hidden && !document.querySelector('#sheet .chk')) || document.getElementById('show');
   const offer = () => {
     if (document.getElementById('newv')) return;
     const b = document.createElement('button');
