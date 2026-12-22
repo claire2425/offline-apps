@@ -1,0 +1,13 @@
+// Cache-first: everything is stored on the first visit. Change VERSION whenever a file changes.
+const VERSION = 'nihongo-cdab9073f5';
+const FILES = ["./", "app.css", "app.js", "data/dialog.json", "data/grammar.json", "data/keigo.json", "data/listening.json", "data/reading.json", "data/sort.json", "data/star.json", "data/travel.json", "data/units.json", "data/vocab.json", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pwa.js"];
+self.addEventListener('install', e => e.waitUntil(
+  caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('nihongo-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(caches.open(VERSION).then(async c =>
+    (await c.match(r, { ignoreSearch: true })) || (r.mode === 'navigate' && await c.match('./')) || fetch(r)));
+});

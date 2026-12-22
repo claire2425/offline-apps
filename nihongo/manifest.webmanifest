@@ -1,0 +1,25 @@
+{
+ "name": "日語列車",
+ "short_name": "日語列車",
+ "description": "從旅行會話，一站一站開到 N1",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a6a55",
+ "theme_color": "#0a6a55",
+ "lang": "zh-Hant",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

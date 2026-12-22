@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>日語列車</title>
+<meta name="description" content="給中文使用者的日文學習 App：旅行會話、N3 到 N1 單字與文法、敬語、小遊戲和模擬驗收，可離線使用。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a6a55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="日語列車">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;
+--snow:light-dark(#fff,#0d1a16);--mint:light-dark(#e6f3ee,#15281f);--ink:light-dark(#11241f,#eaf4f0);--sub:light-dark(#4c645c,#a3bbb2);--rule:light-dark(#cde0d8,#2a4339);
+--green:light-dark(#0a6a55,#3fb898);--field:light-dark(#0a6a55,#0c4436);--onfield:#fff;--pink:light-dark(#d62f68,#ff7fa8);--pinkf:#e23d74;--pinkbg:light-dark(#fdeaf0,#3a1a27);--okbg:light-dark(#dcf2e9,#123b2e);
+--T:#d62f68;--N3:#1f8d6c;--N2:#0a6a55;--N1:#14433a;--K:#6a4b9e;
+--ja:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;--zh:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.6 var(--zh);overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+:lang(ja){font-family:var(--ja)}h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}rt{font-size:.52em;font-weight:500;color:var(--sub);user-select:none}ruby{ruby-align:center}.nofuri rt{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+<header class="scene" id="boot">
+<svg viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="390" height="250" fill="#0a6a55"/><circle cx="292" cy="74" r="34" fill="#e23d74"/><path d="M0 170 70 96l34 34 62-78 58 70 40-36 60 62 66-44v190H0z" fill="#fff"/></svg>
+<div class="hi"><h1>日語列車</h1><p>從旅行會話，一站一站開到 N1</p></div>
+</header>
+<p class="loading" id="loading">正在載入教材…</p>
+</div>
+<nav id="tabs" aria-label="主選單"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sheet" hidden></div>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

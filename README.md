@@ -1,10 +1,11 @@
 # offline-apps
 
-兩個可以加到手機主畫面或電腦桌面、開過一次後就能離線使用的網頁 App。
+三個可以加到手機主畫面或電腦桌面、開過一次後就能離線使用的網頁 App。
 
 | App | 網址 | 公開程度 |
 | --- | --- | --- |
 | 普通重機考照練習 | <https://claire2425.github.io/offline-apps/moto/> | 公開，任何人都能使用 |
+| 日語列車 | <https://claire2425.github.io/offline-apps/nihongo/> | 公開，任何人都能使用 |
 | STAT0043 讀本 | <https://claire2425.github.io/offline-apps/stat0043/> | 內容加密，需要通行碼（原因見[下方說明](#stat0043-讀本為什麼不公開)） |
 
 網站根目錄（`/offline-apps/`）會直接轉到考照練習。
@@ -126,6 +127,34 @@
 
 ---
 
+## 日語列車
+
+給中文使用者的日文學習 App：旅行會話、N3 到 N1 的單字和文法、敬語，搭配小遊戲和驗收。用鐵路路線圖過站，每站驗收 80 分以上就蓋一枚紀念章。
+
+### 內容
+
+- **旅行線**：12 個場景、130 句會話，另有 8 段情境對話。
+- **N3／N2／N1 線**：388 個單字、126 個文法，每個都有例句和中文解說。
+- **敬語線**：6 課，含對照表和練習題。
+- **遊戲**：情境對話、單字配對、快速列車、排句子、敬語分邊、聽力、讀解。
+- **驗收**：分級測驗、各站驗收、N3 到 N1 限時模擬驗收。
+
+### 安裝與離線使用
+
+1. 有網路時用 Safari（iPhone）或 Chrome 打開 <https://claire2425.github.io/offline-apps/nihongo/>，加到主畫面。
+2. **在有網路時從主畫面圖示再打開一次**，等到出現「已下載完成」。iPhone 上主畫面 App 和 Safari 的資料是分開的，只開 Safari 不算。
+3. 之後沒有網路也能使用。發音使用裝置內建的日文語音。
+
+學習紀錄只存在目前這台裝置的這個入口，不會上傳，也不會和其他版本同步。
+
+### 內容的來源與限制
+
+- 教材和題目都是自編，不是 JLPT 考古題。JLPT 沒有公布官方單字或文法清單，等級依一般教材的分法，只供參考。
+- 單字讀音以 [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project)（EDRDG）核對，例句讀音以 SudachiPy 和 UniDic 比對後人工修正。中文解說未經日文教師審訂。
+- 修改 `nihongo/` 裡的任何檔案後，要同時更改 `sw.js` 的 `VERSION`，已安裝的裝置才會更新。
+
+---
+
 ## STAT0043 讀本：為什麼不公開
 
 這是 UCL STAT0043（Inference at Scale）的個人讀書筆記，包含講義和模擬題庫兩部分。網址是公開的，但內容經過加密，沒有通行碼只會看到輸入畫面。
@@ -164,6 +193,12 @@ offline-apps/
 │   ├── sw.js               # Service worker：離線快取與更新
 │   ├── manifest.webmanifest
 │   └── icon-*.png
+├── nihongo/                # 日語列車
+│   ├── index.html、app.css、app.js、pwa.js
+│   ├── data/               # 單字、文法、會話、敬語、讀解、聽力等教材
+│   ├── sw.js               # Service worker：離線快取
+│   ├── manifest.webmanifest
+│   └── icon-*.png
 └── stat0043/               # STAT0043 讀本（加密）
     ├── index.html          # 通行碼解鎖頁
     ├── reader-v7.enc       # 加密後的讀本
@@ -172,4 +207,4 @@ offline-apps/
     └── icon-*.png
 ```
 
-兩個 App 都是純靜態檔案，沒有後端伺服器，也不收集任何使用資料。
+三個 App 都是純靜態檔案，沒有後端伺服器，也不收集任何使用資料。
