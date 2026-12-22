@@ -73,25 +73,27 @@ const nextSt=l=>stations(l).find(s=>!stamped(s.id));
 /* ---------- audio ---------- */
 let tts=null,voice=null,noVoice=false,ac=null,seq=0,cut=0;
 const hasSS='speechSynthesis' in window;
-const findV=()=>{if(!hasSS)return;const v=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));voice=v.find(x=>/kyoko|o-ren|nanami|google|haruka/i.test(x.name))||v[0]||null};
+const findV=()=>{if(!hasSS)return;const v=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));voice=v.find(x=>/kyoko|o-ren|nanami|google|haruka/i.test(x.name))||v[0]||null;if(voice)noVoice=false};
 if(hasSS){findV();speechSynthesis.addEventListener?.('voiceschanged',findV)}
 const canTalk=()=>!noVoice&&(hasSS||!!tts);
 /* words with several readings: send the kana so the voice matches what is shown */
 const AMB=new Set('角かど 辛から 明日あした 家いえ 空す 空あ 開あ 止や 止と 市場しじょう 鈍にぶ 施行しこう 施策しさく 発足ほっそく 世論よろん 経緯けいい 大雪おおゆき 仙山線せんざんせん 両替所りょうがえじょ 怒おこ 執着しゅうちゃく 免まぬが 年とし 宿やど 外そと 紅葉こうよう 避さ 気味ぎみ'.split(' '));
-const sayOne=(s,who)=>new Promise((ok,no)=>{
- const viaClaude=()=>{if(!tts)return no(new Error('novoice'));tts.speak(Y(s),{rate:Math.max(.7,S.set.rate)}).then(ok,no)};
+/* iPhone: ask for the playback category so sound is not treated like a ringtone */
+const loud=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback'}catch(e){}};
+const sayOne=(s,who)=>new Promise((ok,no)=>{loud();
+ const viaClaude=()=>{if(!tts)return no(new Error(voice?'slow':'novoice'));tts.speak(Y(s),{rate:Math.max(.7,S.set.rate)}).then(ok,no)};
  findV();const vs=hasSS?speechSynthesis.getVoices():[];
  if(!hasSS||(vs.length&&!voice))return viaClaude();
  const u=new SpeechSynthesisUtterance(P(s.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,k,r)=>AMB.has(k+r)?r:m)).replace(/[〜]/g,''));u.lang='ja-JP';if(voice)u.voice=voice;u.rate=S.set.rate;u.pitch=who=='男'?.75:who=='女'?1.15:1;
- let go=false;const t=setTimeout(()=>{if(!go){speechSynthesis.cancel();viaClaude()}},2500);
+ let go=false;const t=setTimeout(()=>{if(!go){speechSynthesis.cancel();viaClaude()}},tts?2500:7000);
  u.onstart=()=>{go=true;clearTimeout(t)};u.onend=()=>{clearTimeout(t);ok()};u.onerror=e=>{clearTimeout(t);if(e.error=='canceled'||e.error=='interrupted')return ok();if(!go)viaClaude();else ok()};
  window._u=u;if(Date.now()-cut<120)setTimeout(()=>speechSynthesis.speak(u),90);else speechSynthesis.speak(u)});
 const hush=()=>{seq++;if(hasSS&&(speechSynthesis.speaking||speechSynthesis.pending)){speechSynthesis.cancel();cut=Date.now()}try{tts?.stop()}catch(e){}$$('.spk.on,.play.on').forEach(b=>b.classList.remove('on'))};
 const say=async(list,btn)=>{hush();const me=seq;if(typeof list=='string')list=[[null,list]];btn?.classList.add('on');
- try{for(const[w,t]of list){if(me!=seq)return;await sayOne(t,w)}}catch(e){if(me==seq&&e?.code!='stopped'){if(e?.message=='novoice'||e?.code=='not_granted'){noVoice=true;toast('這台裝置沒有日文語音，請改看文字練習')}else toast('現在放不出聲音，請再按一次')}}
+ try{for(const[w,t]of list){if(me!=seq)return;await sayOne(t,w)}}catch(e){if(me==seq&&e?.code!='stopped'){if(e?.message=='novoice'||e?.code=='not_granted'){noVoice=true;toast('找不到日文語音，可以到設定看「沒有聲音？」')}else toast('現在放不出聲音，請再按一次')}}
  btn?.classList.remove('on')};
 const tone=(f,t,d=.12,g=.12)=>{const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,ac.currentTime+t);v.gain.linearRampToValueAtTime(g,ac.currentTime+t+.015);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+d);o.connect(v).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.05)};
-const sfx=k=>{if(!S.set.sfx)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();
+const sfx=k=>{if(!S.set.sfx)return;try{loud();ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();
  if(k=='ok'){tone(784,0);tone(1175,.09,.2)}else if(k=='no'){tone(262,0,.18);tone(220,.12,.22)}else if(k=='tap')tone(660,0,.06,.05);else[523,659,784,1047,988,784,1047].forEach((f,i)=>tone(f,i*.13,.32,.1))}catch(e){}};
 
 /* ---------- learning record ---------- */
@@ -418,7 +420,7 @@ const settings=()=>sheet(`<h2>設定</h2>
  <div class="setr"><span>發音速度</span><div class="seg">${[[.7,'慢'],[.9,'普通'],[1.05,'自然']].map(([v,n])=>`<button data-do="rate" data-x="${v}" aria-pressed="${S.set.rate==v}">${n}</button>`).join('')}</div></div>
  <div class="setr"><span>每天題數</span><div class="seg">${[10,20,40].map(v=>`<button data-do="goal" data-x="${v}" aria-pressed="${S.set.goal==v}">${v}</button>`).join('')}</div></div>
  ${window.pwa?`<div class="setr"><span>檢查更新<small>目前版本：${esc(pwa.ver)}</small></span><button class="btn gh nmb" data-do="upd">檢查</button></div>`:''}
- <button class="btn gh" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">測試日文發音</button><button class="btn gh" data-do="welcome">重新選擇起點</button><claude-share hidden><button class="btn gh">分享這個 App</button></claude-share><button class="btn" data-do="close">完成</button>`);
+ <button class="btn gh" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">測試日文發音</button><button class="btn gh" data-do="nosound">沒有聲音？</button><button class="btn gh" data-do="welcome">重新選擇起點</button><claude-share hidden><button class="btn gh">分享這個 App</button></claude-share><button class="btn" data-do="close">完成</button>`);
 
 /* actions */
 const back=()=>{const f=V.from;if(V.name=='station'){return go(V.ret||'learn')}if(V.name=='dlg'){if(V.end){S.games['d:'+V.d.id]=Math.max(V.first,S.games['d:'+V.d.id]||0);save()}return f?go('station',{id:f}):go('travel')}go('learn')};
@@ -428,12 +430,19 @@ const step=(id,k)=>{const s=uI[id];
  if(k=='g'){const l=grams(id).map(g=>g.p);return go('gram',{list:l,i:0,id,ans:null,o:gOpts(gI[l[0]])},1)}
  if(k=='p')return start(s.zh,unitQs(id),{kind:'prac',id});
  return start(s.zh,unitQs(id,1),{kind:'unit',id,exam:1})};
+const nosound=()=>{findV();const has=!!voice||!!tts;sheet(`<h2>沒有聲音？</h2><p class="nmp"><b>日文語音：${has?'這台手機有':'這台手機沒有找到'}</b></p><ol class="fix">
+<li><b>關掉靜音模式</b>iPhone 請看側邊的靜音開關，或控制中心的鈴鐺圖示。靜音時按喇叭會亮，但聽不到。</li>
+<li><b>把音量調大</b>按喇叭之後，馬上按手機側邊的音量加大鍵。</li>
+<li><b>檢查藍牙</b>聲音可能跑到耳機或喇叭，先關掉藍牙再試。</li>
+<li><b>重新打開 App</b>把 App 往上滑掉，再打開一次。</li>
+${has?'':'<li><b>安裝日文語音</b>iPhone：設定，輔助使用，朗讀的設定裡，聲音選日文並下載。Android：在設定搜尋「文字轉語音」，下載日文語音資料。</li>'}</ol>
+<button class="btn" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">再試一次</button><button class="btn gh" data-do="settings">回到設定</button>`)};
 const nmSave=n=>{const y=$('#sheet>div')?.scrollTop||0,sy=scrollY;nmE='';S.set.nm=n;save();if(!FULL.has(V.name))draw();else nmApply();scrollTo(0,sy);names();$('#sheet>div').scrollTop=y;if(canTalk())say(NM.intro[0][0])};
 const DO={
  tab:x=>go(x),open:(x)=>{if(x)go('station',{id:x,ret:V.name=='station'?V.ret:V.name=='travel'||V.name=='exam'?V.name:'learn'})},line:x=>{S.line=x;save();const y=scrollY,l=$('.lines').scrollLeft;draw();$('.lines').scrollLeft=l;scrollTo(0,y)},
  back,step:x=>step(V.id,x),step2:x=>step(x,'e'),say:(x,b)=>say(b.dataset.s,b),settings,close:closeS,
  set:(x,b)=>{S.set[x]=S.set[x]?0:1;save();b.setAttribute('aria-checked',!!S.set[x]);document.body.classList.toggle('nofuri',!S.set.furi);if(x=='sfx')sfx('ok');if((x=='ro'||x=='big')&&!FULL.has(V.name)){const y=scrollY;draw();scrollTo(0,y)}},
- upd:()=>window.pwa?.update(),names:()=>{nmE='';names()},nmode:x=>{const y=$('#sheet>div')?.scrollTop;nmM=+x;nmE='';names();$('#sheet>div').scrollTop=y||0},nset:x=>{const[t,j,o,k]=NM.list[x];nmSave({t,j:j||t,k:nmM?k:o})},nown:()=>{const t=$('#nmt').value.trim(),k=$('#nmk').value.trim();if(!t||!/^[ぁ-ゖァ-ヶー]+$/.test(k)){nmE='請填姓氏，唸法只能用平假名或片假名。';return names()}const e=NM.list.find(x=>x[0]==t||x[1]==t);nmSave({t,j:e?e[1]||e[0]:t,k})},
+ upd:()=>window.pwa?.update(),nosound,names:()=>{nmE='';names()},nmode:x=>{const y=$('#sheet>div')?.scrollTop;nmM=+x;nmE='';names();$('#sheet>div').scrollTop=y||0},nset:x=>{const[t,j,o,k]=NM.list[x];nmSave({t,j:j||t,k:nmM?k:o})},nown:()=>{const t=$('#nmt').value.trim(),k=$('#nmk').value.trim();if(!t||!/^[ぁ-ゖァ-ヶー]+$/.test(k)){nmE='請填姓氏，唸法只能用平假名或片假名。';return names()}const e=NM.list.find(x=>x[0]==t||x[1]==t);nmSave({t,j:e?e[1]||e[0]:t,k})},
  rate:x=>{S.set.rate=+x;save();settings()},goal:x=>{S.set.goal=+x;save();settings();if(V.name=='learn')draw()},
  welcome:()=>{closeS();go('welcome',{},1)},path:x=>{S.path=x;S.set.ro=x=='zero'?1:S.set.ro;if(x=='zero'){S.line='A'}save();if(x=='some')return DO.place();if(x=='trip'){S.line='T';save();return go('station',{id:'T-0',ret:'learn'})}go('learn')},
  chart:()=>{fF='a';go('find')},kh:x=>{KT=x;draw()},
