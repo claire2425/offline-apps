@@ -147,7 +147,7 @@
 
 1. 有網路時用 Safari（iPhone）或 Chrome 打開 <https://claire2425.github.io/offline-apps/nihongo/>，加到主畫面。
 2. **在有網路時從主畫面圖示再打開一次**，等到出現「已下載完成」。iPhone 上主畫面 App 和 Safari 的資料是分開的，只開 Safari 不算。
-3. 之後沒有網路也能使用。發音使用裝置內建的日文語音。
+3. 之後沒有網路也能使用。五十音、旅行會話、情境對話和自我介紹的語音會自動下載；其他語音在播放時才下載，出門前可以在設定的「離線語音」按「全部下載」（約 70 MB，建議用 Wi-Fi）。沒下載到的句子會改用裝置內建的日文語音。
 4. 有新版時，連網打開會自動下載並換成新版；正在練習時不會打斷，離開練習後會出現更新按鈕。也可以在設定裡按「檢查更新」。
 
 學習紀錄只存在目前這台裝置的這個入口，不會上傳，也不會和其他版本同步。
@@ -156,6 +156,7 @@
 
 - 教材和題目都是自編，不是 JLPT 考古題。JLPT 沒有公布官方單字或文法清單，等級依一般教材的分法，只供參考。目前收錄 2,924 個單字（N5 628、N4 604、N3 1,404、N2 168、N1 120）和 303 個文法句型；N2、N1 還在擴充。
 - 單字讀音以 [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project)（EDRDG）核對，例句讀音以 SudachiPy 和 UniDic 比對後人工修正。中文解說未經日文教師審訂。
+- 語音是 AI 合成，不是真人錄音，共 7,947 段，存於 `nihongo/voice/`，由 `nihongo/data/voice.json` 索引。女聲以「つくよみちゃんコーパス」（CV.夢前黎，<https://tyc.rei-yumesaki.net/material/corpus/>）的語音模型產生；男聲以 JVS corpus 訓練的 ESPnet 模型（kan-bayashi，CC BY 4.0）產生。這些語音檔只供這個免費 App 使用，請勿另作語音素材散布，也不可用於商業用途。
 - 假名筆順資料取自 [KanjiVG](https://kanjivg.tagaini.net/)（© Ulrich Apel，[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)），存於 `nihongo/data/strokes.json`，同樣以 CC BY-SA 3.0 釋出。
 - 修改 `nihongo/` 裡的任何檔案後，要同時更改 `sw.js` 的 `VERSION`，已安裝的裝置才會更新。
 

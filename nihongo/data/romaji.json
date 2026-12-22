@@ -939,7 +939,7 @@
 ["{食|た}べ{物|もの}","tabemono"],
 ["{好|す}きな{食|た}べ{物|もの}は{何|なん}ですか。","suki na tabemono wa nan desu ka."],
 ["{飲|の}み{物|もの}","nomimono"],
-["{飲|の}み{物|もの}は{何|なん}にしますか。","nomimono wa nan ni shimasu ka."],
+["{飲|の}み{物|もの}は{何|なに}にしますか。","nomimono wa nani ni shimasu ka."],
 ["{料理|りょうり}","ryōri"],
 ["{牛肉|ぎゅうにく}","gyūniku"],
 ["{牛肉|ぎゅうにく}は{食|た}べません。","gyūniku wa tabemasen."],

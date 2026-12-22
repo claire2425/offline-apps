@@ -78,7 +78,7 @@ if(hasSS){findV();speechSynthesis.addEventListener?.('voiceschanged',findV)}
 /* recorded voice: one file per station, cut into clips. A media element also plays when an iPhone is set to silent. */
 const VCN='jptrain-voice',VX=new Map(),VPK=[],VM=new Map();let AU=null,auStop=null,auOn=false;
 const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=Math.imul(h^(c&255),0x01000193)>>>0;h=Math.imul(h^(c>>8),0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
-const clipOf=(t,who)=>{const k=P(t)+'|'+Y(t);return who=='男'&&VX.get(fnv('m'+k))||VX.get(fnv(k))};
+const nt=s=>s.replace(/（[^）]*）/g,''),clipOf=(t,who)=>{t=nt(t);const k=P(t)+'|'+Y(t);return who=='男'&&VX.get(fnv('m'+k))||VX.get(fnv(k))};
 const voiceInit=v=>{VX.clear();VPK.length=0;for(const[n,f,b,c]of v){const i=VPK.push({n,f,b})-1;let o=0;for(const x of c.split(',')){const l=parseInt(x.slice(8),36);VX.set(x.slice(0,8),[i,o,l]);o+=l}}};
 const vcache=async()=>{try{return'caches'in window?await caches.open(VCN):null}catch(e){return null}};
 const packGet=async i=>{if(VM.has(i)){const b=VM.get(i);VM.delete(i);VM.set(i,b);return b}const f=VPK[i].f,c=await vcache();let r=c&&await c.match(f).catch(()=>null);
@@ -103,7 +103,7 @@ const canTalk=()=>!!VX.size||(!noVoice&&(hasSS||!!tts));
 const AMB=new Set('角かど 辛から 明日あした 家いえ 空す 空あ 開あ 止や 止と 市場しじょう 鈍にぶ 施行しこう 施策しさく 発足ほっそく 世論よろん 経緯けいい 大雪おおゆき 仙山線せんざんせん 両替所りょうがえじょ 怒おこ 執着しゅうちゃく 免まぬが 年とし 宿やど 外そと 紅葉こうよう 避さ 気味ぎみ'.split(' '));
 /* iPhone: ask for the playback category so sound is not treated like a ringtone */
 const loud=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback'}catch(e){}};
-const sayOne=async(s,who)=>{loud();const c=clipOf(s,who);if(c)try{return await playClip(c)}catch(e){if(e?.name=='NotAllowedError')throw e}return sayTTS(s,who)};
+const sayOne=async(s,who)=>{loud();s=nt(s);const c=clipOf(s,who);if(c)try{return await playClip(c)}catch(e){if(e?.name=='NotAllowedError')throw e}return sayTTS(s,who)};
 const sayTTS=(s,who)=>new Promise((ok,no)=>{
  const viaClaude=()=>{if(!tts)return no(new Error(voice?'slow':'novoice'));tts.speak(Y(s),{rate:Math.max(.7,S.set.rate)}).then(ok,no)};
  findV();const vs=hasSS?speechSynthesis.getVoices():[];
@@ -280,7 +280,8 @@ const TABI=()=>`<svg viewBox="0 0 24 24">${TAB[1][2]}</svg>`;
 const spk=(s,l='播放發音')=>`<button class="spk" data-do="say" data-s="${esc(s)}" aria-label="${l}">${I.spk}</button>`;
 const exRow=e=>`<div class="ex">${spk(e[0])}<div><p class="j" lang="ja">${X(e[0])}</p><p class="z">${esc(e[1])}</p></div></div>`;
 const ktable=s=>`<table class="ktb"><thead><tr>${s.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr>${r.map(c=>`<td${/[ぁ-んァ-ヶ]/.test(c)&&!c.includes('`')?' lang="ja"':''}>${c.includes('`')?N(c):R(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const vRow=v=>`<details><summary><span><span class="j" lang="ja">${R(v.wr)}</span><span class="z">${esc(v.m)}</span></span><span class="tag" data-l="${v.lv}">${v.lv}</span></summary><div class="in"><p>${esc(v.p)}</p>${exRow([v.ex,v.ez])}<div>${spk(v.wr,'播放單字')}</div></div></details>`;
+const PN={'名':'名詞','する':'する動詞','動(他)':'他動詞','動(自)':'自動詞','動':'動詞','副':'副詞','い形':'い形容詞','な形':'な形容詞','接續':'接續詞','疑問':'疑問詞','慣用':'慣用語','連體':'連體詞','感嘆':'感嘆詞','四字':'四字熟語'},posN=p=>String(p||'').split('・').map(x=>PN[x]||x).join('、');
+const vRow=v=>`<details><summary class="wr">${spk(v.wr,'播放單字')}<span><span class="j" lang="ja">${R(v.wr)}</span><span class="z">${esc(v.m)}</span></span><span class="tag" data-l="${v.lv}">${v.lv}</span></summary><div class="in"><p class="pn">${esc(posN(v.p))}</p>${exRow([v.ex,v.ez])}</div></details>`;
 const gRow=g=>`<details><summary><span><span class="j" lang="ja">${R(g.pr)}</span><span class="z">${esc(g.m)}</span></span><span class="tag" data-l="${g.lv}">${g.lv} 文法</span></summary><div class="in">${conn(g.c)}<p class="note">${N(g.n)}</p>${g.ex.map(exRow).join('')}</div></details>`;
 const phRow=(u,i)=>{const p=u.ph[i],id=`${u.id}:${i}`,on=S.stars[id]?.[0];return`<li>${spk(p.j)}<button data-do="show" data-x="${id}"><span class="j" lang="ja">${X(p.j)}</span><span class="z">${esc(p.z)}</span>${p.r?`<span class="rp">回答：<span lang="ja">${X(p.r)}</span><br>${esc(p.rz)}</span>`:''}</button><button class="ic star" data-do="star" data-x="${id}" aria-pressed="${!!on}" aria-label="收藏">${I.star}</button></li>`};
 const introBlk=()=>{const n=nmNow();return`<h2 class="sec">你的自我介紹</h2><button class="slim nm" data-do="names"><span><b>${S.set.nm?`你姓<span lang="ja"><ruby>${esc(n.j)}<rt>${esc(n.k)}</rt></ruby></span>`:'選你的姓氏'}</b><small>${S.set.nm?'點這裡可以換姓氏或唸法':'選好之後，句子會換成你的姓'}</small></span><i>${I.prac}</i></button><ul class="ph">${NM.intro.map(([j,z],i)=>`<li>${spk(j)}<button data-do="show" data-x="intro:${i}"><span class="j" lang="ja">${X(j)}</span><span class="z">${esc(z)}</span></button><i></i></li>`).join('')}</ul>`};
@@ -298,7 +299,7 @@ const conn=c=>`<div><div class="conn">${c.split(GRX).filter(x=>x).map(x=>GLO[x]?
 
 /* cards */
 VIEW.cards=()=>{const L=V.list,v=vI[L[V.i]];
- return`<div class="run">${rtop(V.i,L.length)}<div class="deck"><div class="card" id="card">${spk(v.wr,'播放單字')}<div class="w" lang="ja">${X(v.wr)}</div>${V.f?`<p class="m">${esc(v.m)}</p><p class="pos">${esc(v.p)}</p><div class="exb"><div class="ex">${spk(v.ex)}<div><p class="j" lang="ja">${hiV(v)}${ro(v.ex)}</p><p class="z">${esc(v.ez)}</p></div></div></div>`:'<p class="pos">先想想看它的意思，再翻面</p>'}</div></div><div class="foot">${V.f?`<div class="two"><button class="btn gh" data-do="know" data-x="0">還不熟</button><button class="btn" data-do="know" data-x="1">記住了</button></div>`:'<button class="btn pk" data-do="flip">翻面</button>'}</div></div>`};
+ return`<div class="run">${rtop(V.i,L.length)}<div class="deck"><div class="card" id="card">${spk(v.wr,'播放單字')}<div class="w" lang="ja">${X(v.wr)}</div>${V.f?`<p class="m">${esc(v.m)}</p><p class="pos">${esc(posN(v.p))}</p><div class="exb"><div class="ex">${spk(v.ex)}<div><p class="j" lang="ja">${hiV(v)}${ro(v.ex)}</p><p class="z">${esc(v.ez)}</p></div></div></div>`:'<p class="pos">先想想看它的意思，再翻面</p>'}</div></div><div class="foot">${V.f?`<div class="two"><button class="btn gh" data-do="know" data-x="0">還不熟</button><button class="btn" data-do="know" data-x="1">記住了</button></div>`:'<button class="btn pk" data-do="flip">翻面</button>'}</div></div>`};
 const hiV=v=>{const p=P(v.ex),i=p.indexOf(v.w);if(i<0)return R(v.ex);let n=0,o='';for(const x of v.ex.match(/\{[^}]+\}|[^{]/g)){const l=P(x).length;o+=n>=i&&n<i+v.w.length?`<mark>${R(x)}</mark>`:R(x);n+=l}return o};
 const rtop=(i,n,extra='')=>`<div class="rtop"><button class="ic" data-do="quit" aria-label="離開">${I.x}</button><div class="track"><i style="width:${i/n*100}%"></i><div style="position:absolute;left:19px;right:19px;top:0"><svg viewBox="0 0 38 22" style="left:${i/n*100}%">${miniTrain.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></div></div><span class="cnt">${extra||`${Math.min(i+1,n)}／${n}`}</span></div>`;
 /* grammar lesson */
@@ -489,7 +490,7 @@ const settings=()=>(setTimeout(vstat,0),sheet(`<h2>App 設定</h2>
  <div class="setr"><span>每天題數</span><div class="seg">${[10,20,40].map(v=>`<button data-do="goal" data-x="${v}" aria-pressed="${S.set.goal==v}">${v}</button>`).join('')}</div></div>
  ${VPK.length&&'caches'in window?`<div class="setr"><span>離線語音<small id="vst">讀取中</small></span><button class="btn gh nmb" id="vdl" data-do="vdl" hidden>全部下載</button></div>`:''}
  ${window.pwa?`<div class="setr"><span>檢查更新<small>目前版本：${esc(pwa.ver)}</small></span><button class="btn gh nmb" data-do="upd">檢查</button></div>`:''}
- <button class="btn gh" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">測試日文發音</button><button class="btn gh" data-do="nosound">沒有聲音？</button><button class="btn gh" data-do="welcome">重新選擇起點</button>${VX.size?`<p class="cred">發音是 AI 合成的日文語音，不是真人錄音。女聲使用「つくよみちゃんコーパス」（CV.夢前黎，tyc.rei-yumesaki.net）製作的語音模型，男聲使用 JVNV 語音模型（CC BY-SA 4.0）。</p>`:''}<p class="cred">五十音筆順圖來自 KanjiVG（CC BY-SA 3.0）。</p><claude-share hidden><button class="btn gh">分享這個 App</button></claude-share><button class="btn" data-do="close">完成</button>`));
+ <button class="btn gh" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">測試日文發音</button><button class="btn gh" data-do="nosound">沒有聲音？</button><button class="btn gh" data-do="welcome">重新選擇起點</button>${VX.size?`<p class="cred">發音是 AI 合成的日文語音，不是真人錄音。<br>女聲：<span lang="ja">音声合成には、フリー素材キャラクター「つくよみちゃん」が無料公開している音声データを使用しています。<br>■つくよみちゃんコーパス（CV.夢前黎）</span><br>https://tyc.rei-yumesaki.net/material/corpus/<br>男聲：JVS corpus 訓練的 ESPnet 語音模型（kan-bayashi，CC BY 4.0），限非商業使用。</p>`:''}<p class="cred">五十音筆順圖來自 KanjiVG（CC BY-SA 3.0）。</p><claude-share hidden><button class="btn gh">分享這個 App</button></claude-share><button class="btn" data-do="close">完成</button>`));
 
 /* actions */
 const back=()=>{const f=V.from;if(V.name=='station'){return go(V.ret||'learn')}if(V.name=='dlg'){if(V.end){S.games['d:'+V.d.id]=Math.max(V.first,S.games['d:'+V.d.id]||0);save()}return f?go('station',{id:f}):go('travel')}go('learn')};

@@ -189,3 +189,5 @@ body.full .newv{display:none}
 .chs summary i{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--c) var(--p),var(--rule) var(--p))}.chs .map{padding:6px 12px 14px 8px}
 .alb{border-bottom:1px solid var(--rule);margin:0 18px}.alb summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:54px}.alb summary::-webkit-details-mark{display:none}.alb summary em{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums}.alb .album{padding:4px 0 18px}
 .cred{color:var(--sub);font-size:13px;line-height:1.6;margin:14px 0 0}
+.lk summary.wr{grid-template-columns:44px minmax(0,1fr) auto;gap:12px}.lk .pn{color:var(--sub);font-size:15px}
+.lk .wr+.in{padding-left:56px}.lk .wr+.in .ex .j{font-size:18px}.lk .wr+.in .spk{width:44px;height:44px}
