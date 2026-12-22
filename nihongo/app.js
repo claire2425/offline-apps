@@ -97,7 +97,7 @@ const packTidy=async()=>{const c=await vcache();if(!c||!VPK.length)return;const 
 const nmPack=()=>'name-'+(nmNow().t||'').charCodeAt(0).toString(16);
 const packCore=()=>{const w=new Set(['kana','travel','dialog','names',nmPack()]);return VPK.map((p,i)=>w.has(p.n)?i:-1).filter(i=>i>=0)};
 /* fetch a station's voice as soon as it is opened, so the first tap plays at once */
-const preload=id=>{const l=id[0],n=l=='T'?'travel':l=='A'?'kana':l=='K'?'keigo':id,i=VPK.findIndex(p=>p.n==n);if(i>=0&&!VM.has(i))packGet(i).catch(()=>{})};
+const preload=id=>{const l=id[0],n=l=='T'?'travel':l=='A'?'kana':l=='K'?'keigo':id,w=l=='N'&&VO.find(v=>v.u==id),i=(w?clipOf(w.wr)?.[0]:null)??VPK.findIndex(p=>p.n==n);if(i>=0&&!VM.has(i))packGet(i).catch(()=>{})};
 const canTalk=()=>!!VX.size||(!noVoice&&(hasSS||!!tts));
 /* words with several readings: send the kana so the voice matches what is shown */
 const AMB=new Set('角かど 辛から 明日あした 家いえ 空す 空あ 開あ 止や 止と 市場しじょう 鈍にぶ 施行しこう 施策しさく 発足ほっそく 世論よろん 経緯けいい 大雪おおゆき 仙山線せんざんせん 両替所りょうがえじょ 怒おこ 執着しゅうちゃく 免まぬが 年とし 宿やど 外そと 紅葉こうよう 避さ 気味ぎみ'.split(' '));
