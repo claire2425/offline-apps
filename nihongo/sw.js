@@ -1,8 +1,13 @@
 // Cache-first: everything is stored on the first visit. Change VERSION whenever a file changes.
-const VERSION='nihongo-3831008f0a';
+const VERSION='nihongo-4c951be7f2';
 const FILES=["./", "app.css", "app.js", "data/dialog.json", "data/grammar.json", "data/kana.json", "data/keigo.json", "data/listening.json", "data/names.json", "data/reading.json", "data/romaji.json", "data/sort.json", "data/star.json", "data/strokes.json", "data/travel.json", "data/units.json", "data/vocab.json", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pwa.js"];
 self.addEventListener('install', e => e.waitUntil(
-  caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+  caches.open(VERSION).then(c => Promise.all(FILES.map(async f => {
+    // ?v= makes sure a file from the previous version is never picked up from a server cache
+    const r = await fetch(f + '?v=' + VERSION, { cache: 'reload' });
+    if (!r.ok) throw new Error(f);
+    await c.put(f, r);
+  }))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('nihongo-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

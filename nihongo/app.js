@@ -417,6 +417,7 @@ const settings=()=>sheet(`<h2>設定</h2>
  <div class="setr"><span>音效</span><button class="sw" role="switch" aria-checked="${!!S.set.sfx}" data-do="set" data-x="sfx" aria-label="音效"></button></div>
  <div class="setr"><span>發音速度</span><div class="seg">${[[.7,'慢'],[.9,'普通'],[1.05,'自然']].map(([v,n])=>`<button data-do="rate" data-x="${v}" aria-pressed="${S.set.rate==v}">${n}</button>`).join('')}</div></div>
  <div class="setr"><span>每天題數</span><div class="seg">${[10,20,40].map(v=>`<button data-do="goal" data-x="${v}" aria-pressed="${S.set.goal==v}">${v}</button>`).join('')}</div></div>
+ ${window.pwa?`<div class="setr"><span>檢查更新<small>目前版本：${esc(pwa.ver)}</small></span><button class="btn gh nmb" data-do="upd">檢查</button></div>`:''}
  <button class="btn gh" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">測試日文發音</button><button class="btn gh" data-do="welcome">重新選擇起點</button><claude-share hidden><button class="btn gh">分享這個 App</button></claude-share><button class="btn" data-do="close">完成</button>`);
 
 /* actions */
@@ -432,7 +433,7 @@ const DO={
  tab:x=>go(x),open:(x)=>{if(x)go('station',{id:x,ret:V.name=='station'?V.ret:V.name=='travel'||V.name=='exam'?V.name:'learn'})},line:x=>{S.line=x;save();const y=scrollY,l=$('.lines').scrollLeft;draw();$('.lines').scrollLeft=l;scrollTo(0,y)},
  back,step:x=>step(V.id,x),step2:x=>step(x,'e'),say:(x,b)=>say(b.dataset.s,b),settings,close:closeS,
  set:(x,b)=>{S.set[x]=S.set[x]?0:1;save();b.setAttribute('aria-checked',!!S.set[x]);document.body.classList.toggle('nofuri',!S.set.furi);if(x=='sfx')sfx('ok');if((x=='ro'||x=='big')&&!FULL.has(V.name)){const y=scrollY;draw();scrollTo(0,y)}},
- names:()=>{nmE='';names()},nmode:x=>{const y=$('#sheet>div')?.scrollTop;nmM=+x;nmE='';names();$('#sheet>div').scrollTop=y||0},nset:x=>{const[t,j,o,k]=NM.list[x];nmSave({t,j:j||t,k:nmM?k:o})},nown:()=>{const t=$('#nmt').value.trim(),k=$('#nmk').value.trim();if(!t||!/^[ぁ-ゖァ-ヶー]+$/.test(k)){nmE='請填姓氏，唸法只能用平假名或片假名。';return names()}const e=NM.list.find(x=>x[0]==t||x[1]==t);nmSave({t,j:e?e[1]||e[0]:t,k})},
+ upd:()=>window.pwa?.update(),names:()=>{nmE='';names()},nmode:x=>{const y=$('#sheet>div')?.scrollTop;nmM=+x;nmE='';names();$('#sheet>div').scrollTop=y||0},nset:x=>{const[t,j,o,k]=NM.list[x];nmSave({t,j:j||t,k:nmM?k:o})},nown:()=>{const t=$('#nmt').value.trim(),k=$('#nmk').value.trim();if(!t||!/^[ぁ-ゖァ-ヶー]+$/.test(k)){nmE='請填姓氏，唸法只能用平假名或片假名。';return names()}const e=NM.list.find(x=>x[0]==t||x[1]==t);nmSave({t,j:e?e[1]||e[0]:t,k})},
  rate:x=>{S.set.rate=+x;save();settings()},goal:x=>{S.set.goal=+x;save();settings();if(V.name=='learn')draw()},
  welcome:()=>{closeS();go('welcome',{},1)},path:x=>{S.path=x;S.set.ro=x=='zero'?1:S.set.ro;if(x=='zero'){S.line='A'}save();if(x=='some')return DO.place();if(x=='trip'){S.line='T';save();return go('station',{id:'T-0',ret:'learn'})}go('learn')},
  chart:()=>{fF='a';go('find')},kh:x=>{KT=x;draw()},
