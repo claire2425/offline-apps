@@ -68,12 +68,13 @@ const hasSS='speechSynthesis' in window;
 const findV=()=>{if(!hasSS)return;const v=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));voice=v.find(x=>/kyoko|o-ren|nanami|google|haruka/i.test(x.name))||v[0]||null};
 if(hasSS){findV();speechSynthesis.addEventListener?.('voiceschanged',findV)}
 const canTalk=()=>!noVoice&&(hasSS||!!tts);
+/* words with several readings: send the kana so the voice matches what is shown */
+const AMB=new Set('角かど 辛から 明日あした 家いえ 空す 空あ 開あ 止や 止と 市場しじょう 鈍にぶ 施行しこう 施策しさく 発足ほっそく 世論よろん 経緯けいい 大雪おおゆき 仙山線せんざんせん 両替所りょうがえじょ 怒おこ 執着しゅうちゃく 免まぬが 年とし 宿やど 外そと 紅葉こうよう 避さ 気味ぎみ'.split(' '));
 const sayOne=(s,who)=>new Promise((ok,no)=>{
  const viaClaude=()=>{if(!tts)return no(new Error('novoice'));tts.speak(Y(s),{rate:Math.max(.7,S.set.rate)}).then(ok,no)};
  findV();const vs=hasSS?speechSynthesis.getVoices():[];
  if(!hasSS||(vs.length&&!voice))return viaClaude();
- const u=new SpeechSynthesisUtterance(P(s)
-  .replace(/[〜]/g,''));u.lang='ja-JP';if(voice)u.voice=voice;u.rate=S.set.rate;u.pitch=who=='男'?.75:who=='女'?1.15:1;
+ const u=new SpeechSynthesisUtterance(P(s.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,k,r)=>AMB.has(k+r)?r:m)).replace(/[〜]/g,''));u.lang='ja-JP';if(voice)u.voice=voice;u.rate=S.set.rate;u.pitch=who=='男'?.75:who=='女'?1.15:1;
  let go=false;const t=setTimeout(()=>{if(!go){speechSynthesis.cancel();viaClaude()}},2500);
  u.onstart=()=>{go=true;clearTimeout(t)};u.onend=()=>{clearTimeout(t);ok()};u.onerror=e=>{clearTimeout(t);if(e.error=='canceled'||e.error=='interrupted')return ok();if(!go)viaClaude();else ok()};
  window._u=u;if(Date.now()-cut<120)setTimeout(()=>speechSynthesis.speak(u),90);else speechSynthesis.speak(u)});
@@ -118,7 +119,7 @@ const gq=(g,type)=>{const pool=GR.filter(x=>x.lv==g.lv);type=type||['gap','gap',
  const b={k:'c',id:'g:'+g.p};
  if(type=='gap'){const o=shuf(g.or.map((h,i)=>({h:R(h),ok:!i})));return{...b,lab:'文法填空',lead:'選出最適合的說法',st:`<p class="sent" lang="ja">${fillG(g,'？')}</p>`,ja:1,mute:1,o:o.map(x=>x.h),a:o.findIndex(x=>x.ok),say:g.qf,fs:g.qf,fz:g.qz,why:`<b class="t">${J(g.p)}：${esc(g.m)}</b>${N(g.x)}`}}
  if(type=='mean'){const d=[];for(const x of shuf(pool)){if(x.p==g.p||share(x.m,g.m)||d.some(y=>share(x.m,y.m)))continue;d.push(x);if(d.length==3)break}
-  if(d.length==3)return{...b,lab:'文法意思',lead:'這個句型是什麼意思？',st:`<div class="big" lang="ja" style="font-size:clamp(28px,8.5vw,42px)">${esc(g.p)}</div>`,...opt(esc(g.m),d.map(x=>esc(x.m))),say:g.ex[0][0],fs:g.ex[0][0],fz:g.ex[0][1],why:N(g.n)}}
+  if(d.length==3)return{...b,lab:'文法意思',lead:'這個句型是什麼意思？',st:`<div class="big" lang="ja" style="font-size:clamp(28px,8.5vw,42px)">${R(g.pr)}</div>`,...opt(esc(g.m),d.map(x=>esc(x.m))),say:g.ex[0][0],fs:g.ex[0][0],fz:g.ex[0][1],why:N(g.n)}}
  const e=g.ex[rnd(2)],d=pick(pool.filter(x=>x.p!=g.p),3).map(x=>x.ex[rnd(2)][1]);
  return{...b,lab:'讀懂句子',lead:'這句話是什麼意思？',st:`<p class="sent" lang="ja">${X(e[0])}</p>`,...opt(esc(e[1]),d.map(esc)),say:e[0],fs:e[0],fz:e[1],why:`<b class="t">${J(g.p)}：${esc(g.m)}</b>${N(g.n)}`}};
 const tq=(u,i,type)=>{const p=u.ph[i],b={k:'c',id:`t:${u.id}:${i}`,say:p.j,fs:p.j,fz:p.z};const same=u.ph.filter((x,k)=>x.k==p.k&&k!=i);
@@ -205,7 +206,7 @@ const spk=(s,l='播放發音')=>`<button class="spk" data-do="say" data-s="${esc
 const exRow=e=>`<div class="ex">${spk(e[0])}<div><p class="j" lang="ja">${X(e[0])}</p><p class="z">${esc(e[1])}</p></div></div>`;
 const ktable=s=>`<table class="ktb"><thead><tr>${s.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr>${r.map(c=>`<td${/[ぁ-んァ-ヶ]/.test(c)&&!c.includes('`')?' lang="ja"':''}>${c.includes('`')?N(c):R(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const vRow=v=>`<details><summary><span><span class="j" lang="ja">${R(v.wr)}</span><span class="z">${esc(v.m)}</span></span><span class="tag" data-l="${v.lv}">${v.lv}</span></summary><div class="in"><p>${esc(v.p)}</p>${exRow([v.ex,v.ez])}<div>${spk(v.wr,'播放單字')}</div></div></details>`;
-const gRow=g=>`<details><summary><span><span class="j" lang="ja">${esc(g.p)}</span><span class="z">${esc(g.m)}</span></span><span class="tag" data-l="${g.lv}">${g.lv} 文法</span></summary><div class="in">${conn(g.c)}<p class="note">${N(g.n)}</p>${g.ex.map(exRow).join('')}</div></details>`;
+const gRow=g=>`<details><summary><span><span class="j" lang="ja">${R(g.pr)}</span><span class="z">${esc(g.m)}</span></span><span class="tag" data-l="${g.lv}">${g.lv} 文法</span></summary><div class="in">${conn(g.c)}<p class="note">${N(g.n)}</p>${g.ex.map(exRow).join('')}</div></details>`;
 const phRow=(u,i)=>{const p=u.ph[i],id=`${u.id}:${i}`,on=S.stars[id]?.[0];return`<li>${spk(p.j)}<button data-do="show" data-x="${id}"><span class="j" lang="ja">${X(p.j)}</span><span class="z">${esc(p.z)}</span>${p.r?`<span class="rp">回答：<span lang="ja">${X(p.r)}</span><br>${esc(p.rz)}</span>`:''}</button><button class="ic star" data-do="star" data-x="${id}" aria-pressed="${!!on}" aria-label="收藏">${I.star}</button></li>`};
 const phList=(uid,f)=>{const u=uI[uid];return`<ul class="ph">${u.ph.map((p,i)=>f(p)?phRow(u,i):'').join('')}</ul>`};
 /* glossary for connection terms */
@@ -220,7 +221,7 @@ const hiV=v=>{const p=P(v.ex),i=p.indexOf(v.w);if(i<0)return R(v.ex);let n=0,o='
 const rtop=(i,n,extra='')=>`<div class="rtop"><button class="ic" data-do="quit" aria-label="離開">${I.x}</button><div class="track"><i style="width:${i/n*100}%"></i><div style="position:absolute;left:19px;right:19px;top:0"><svg viewBox="0 0 38 22" style="left:${i/n*100}%">${miniTrain.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></div></div><span class="cnt">${extra||`${Math.min(i+1,n)}／${n}`}</span></div>`;
 /* grammar lesson */
 VIEW.gram=()=>{const g=gI[V.list[V.i]],a=V.ans,e=g.ex[1];
- return`<div class="run">${rtop(V.i,V.list.length)}<div class="gl"><div><h1 lang="ja">${esc(g.p)}</h1><p class="mean">${esc(g.m)}</p></div><section><h2>怎麼接（點一下看說明）</h2>${conn(g.c)}</section>${exRow(g.ex[0])}<div class="tip" style="margin:0">${bun()}<p class="note">${N(g.n)}</p></div>
+ return`<div class="run">${rtop(V.i,V.list.length)}<div class="gl"><div><h1 lang="ja">${R(g.pr)}</h1><p class="mean">${esc(g.m)}</p></div><section><h2>怎麼接（點一下看說明）</h2>${conn(g.c)}</section>${exRow(g.ex[0])}<div class="tip" style="margin:0">${bun()}<p class="note">${N(g.n)}</p></div>
  <section><h2>換你試試：這句是什麼意思？</h2><div class="ex">${spk(e[0])}<p class="j" lang="ja">${X(e[0])}</p></div><div class="opts" style="margin-top:12px">${V.o.map((o,i)=>`<button data-n="${i+1}" data-do="gans" data-x="${i}" ${a!=null?'disabled':''} class="${a==null?'':o==e[1]?'yes':i==a?'no':'dim'}">${esc(o)}</button>`).join('')}</div>${a!=null?`<p style="margin-top:12px;font-weight:700">${V.o[a]==e[1]?'答對了。':'再看一次畫線的地方，'+'意思是「'+esc(g.m)+'」。'}</p>`:''}</section></div>
  ${a==null?'':`<div class="foot"><button class="btn" data-do="gnext">${V.i+1<V.list.length?'下一個句型':'完成'}</button></div>`}</div>`};
 const gOpts=g=>{const e=g.ex[1];return shuf([e[1],...pick(GR.filter(x=>x.lv==g.lv&&x.p!=g.p),2).map(x=>x.ex[1][1])])};
