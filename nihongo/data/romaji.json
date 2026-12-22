@@ -80,7 +80,6 @@
 ["お{湯|ゆ}が{出|で}ません。","oyu ga demasen."],
 ["チェックアウトを{一|いち}{時間|じかん}{延|の}ばせますか。","chekkuauto o ichijikan nobasemasu ka."],
 ["お{名前|なまえ}を{伺|うかが}ってもよろしいでしょうか。","onamae o ukagatte mo yoroshii deshō ka."],
-["{林|はやし}と{申|もう}します。","hayashi to mōshimasu."],
 ["パスポートを{拝見|はいけん}できますか。","pasupōto o haiken dekimasu ka."],
 ["こちらにご{記入|きにゅう}をお{願|ねが}いいたします。","kochira ni gokinyū o onegai itashimasu."],
 ["はい、{分|わ}かりました。","hai, wakarimashita."],
@@ -187,9 +186,6 @@
 ["はい、チェックインをお{願|ねが}いします。","hai, chekkuin o onegai shimasu."],
 ["はい、チェックアウトをお{願|ねが}いします。","hai, chekkuauto o onegai shimasu."],
 ["いいえ、{見|み}ているだけです。","iie, mite iru dake desu."],
-["{林|はやし}と{申|もう}します。","hayashi to mōshimasu."],
-["{林|はやし}とおっしゃいます。","hayashi to osshaimasu."],
-["{林|はやし}{様|さま}です。","hayashi-sama desu."],
 ["{朝食|ちょうしょく}はご{利用|りよう}になりますか。","chōshoku wa goriyō ni narimasu ka."],
 ["はい。{朝食|ちょうしょく}は{何時|なんじ}からですか。","hai. chōshoku wa nanji kara desu ka."],
 ["はい。{朝食|ちょうしょく}は{何人|なんにん}ですか。","hai. chōshoku wa nannin desu ka."],
@@ -698,5 +694,11 @@
 ["{駅|えき}の{前|まえ}に{大|おお}きい{銀行|ぎんこう}があります。","eki no mae ni ōkii ginkō ga arimasu."],
 ["{昨日|きのう}、{友達|ともだち}が{作|つく}った{料理|りょうり}を{食|た}べました。","kinō, tomodachi ga tsukutta ryōri o tabemashita."],
 ["すみません、{写真|しゃしん}を{撮|と}ってもいいですか。","sumimasen, shashin o totte mo ii desu ka."],
-["{日本|にほん}へ{行|い}ったことがありますか。","nihon e itta koto ga arimasu ka."]
+["{日本|にほん}へ{行|い}ったことがありますか。","nihon e itta koto ga arimasu ka."],
+["よろしくお{願|ねが}いします。","yoroshiku onegai shimasu."],
+["{姓|せい}と{申|もう}します。","§ to mōshimasu."],
+["{姓|せい}とおっしゃいます。","§ to osshaimasu."],
+["{姓|せい}{様|さま}です。","§-sama desu."],
+["はじめまして。{姓|せい}です。","hajimemashite. § desu."],
+["{予約|よやく}している{姓|せい}です。","yoyaku shite iru § desu."]
 ]

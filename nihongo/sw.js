@@ -1,6 +1,6 @@
 // Cache-first: everything is stored on the first visit. Change VERSION whenever a file changes.
-const VERSION='nihongo-51458a1c5e';
-const FILES=["./", "app.css", "app.js", "data/dialog.json", "data/grammar.json", "data/kana.json", "data/keigo.json", "data/listening.json", "data/reading.json", "data/romaji.json", "data/sort.json", "data/star.json", "data/strokes.json", "data/travel.json", "data/units.json", "data/vocab.json", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pwa.js"];
+const VERSION='nihongo-3831008f0a';
+const FILES=["./", "app.css", "app.js", "data/dialog.json", "data/grammar.json", "data/kana.json", "data/keigo.json", "data/listening.json", "data/names.json", "data/reading.json", "data/romaji.json", "data/sort.json", "data/star.json", "data/strokes.json", "data/travel.json", "data/units.json", "data/vocab.json", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pwa.js"];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
