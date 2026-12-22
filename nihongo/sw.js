@@ -1,6 +1,6 @@
 // Cache-first: everything is stored on the first visit. Change VERSION whenever a file changes.
-const VERSION='nihongo-7495983078';
-const FILES=["./", "app.css", "app.js", "data/dialog.json", "data/grammar.json", "data/kana.json", "data/keigo.json", "data/listening.json", "data/names.json", "data/reading.json", "data/romaji.json", "data/sort.json", "data/star.json", "data/strokes.json", "data/travel.json", "data/units.json", "data/vocab.json", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pwa.js"];
+const VERSION='nihongo-917fdaacec';
+const FILES=["./", "app.css", "app.js", "data/dialog.json", "data/grammar.json", "data/kana.json", "data/keigo.json", "data/listening.json", "data/names.json", "data/reading.json", "data/romaji.json", "data/sort.json", "data/star.json", "data/strokes.json", "data/travel.json", "data/units.json", "data/vocab.json", "data/voice.json", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pwa.js"];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => Promise.all(FILES.map(async f => {
     // ?v= makes sure a file from the previous version is never picked up from a server cache

@@ -37,7 +37,7 @@ const I={
  play:'<svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg>',chk:'<svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L20 7"/></svg>'};
 const TAB=[['learn','路線','<path d="M6 4v16M18 4v16"/><circle class="f" cx="6" cy="8" r="3"/><circle class="f" cx="18" cy="15" r="3"/>'],['travel','會話','<path class="f" d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>'],['play','遊戲','<rect class="f" x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 14h.01"/>'],['exam','驗收','<circle class="f" cx="12" cy="9" r="6"/><path d="M8 14l-1 7 5-2.5L17 21l-1-7"/>'],['find','查詢','<circle class="f" cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>']];
 const LN={A:['五十音線','あ','完全沒學過就從這裡開始：認字、聽發音、用手指寫。'],N5:['N5 線','N5','最基本的單字和句子，會了就能自我介紹、買東西、問路。'],N4:['N4 線','N4','日常生活的對話，開始學動詞的各種變化。'],T:['旅行線','旅','出國馬上用得到的會話，旅行前先走這條。'],N3:['N3 線','N3','從日常會話走向一般文章，和 N2 之間的橋梁。'],N2:['N2 線','N2','職場、社會、新聞都會出現的單字和文法。'],N1:['N1 線','N1','書面語、抽象詞和細微的語感差異。'],K:['敬語線','敬','尊敬語、謙讓語，以及店家和車站的說法。']};
-const LK=['A','N5','N4','N3','N2','N1','K','T'],LV=['N5','N4','N3','N2','N1'],MIN={N5:12,N4:15,N3:15,N2:25,N1:30};
+const LK=['A','N5','N4','N3','N2','N1','K','T'],LV=['N5','N4','N3','N2','N1'],MIN={N5:15,N4:20,N3:30,N2:25,N1:30};
 /* the station master: a snow rabbit (yukiusagi) */
 const bun=(m='ok')=>`<svg class="bun" viewBox="0 0 120 92" aria-hidden="true"><ellipse cx="60" cy="84" rx="50" ry="6" fill="#0a6a55" opacity=".18"/><g ${m=='bad'?'transform="rotate(-24 40 40)"':''}><path d="M40 42C20 34 12 18 18 8c14 2 26 14 28 30z" fill="#1f8d6c"/><path d="M20 11c8 8 15 17 22 28" stroke="#bfe5d8" stroke-width="2" fill="none"/></g><g ${m=='bad'?'transform="rotate(20 84 40)"':''}><path d="M80 42c20-8 28-24 22-34-14 2-26 14-28 30z" fill="#0a6a55"/><path d="M100 11c-8 8-15 17-22 28" stroke="#bfe5d8" stroke-width="2" fill="none"/></g><path d="M12 80C8 48 30 30 60 30s52 18 48 50c-1 6-95 6-96 0z" fill="#fff" stroke="#cde0d8" stroke-width="2"/><path d="M14 78c14 5 78 6 94 0-2 8-92 8-94 0z" fill="#dcebe5"/><path d="M42 31c0-12 8-17 18-17s18 5 18 17c-10 4-26 4-36 0z" fill="#14433a"/><path d="M38 31c12 6 32 6 44 0l3 5c-14 7-36 7-50 0z" fill="#0b2b25"/><circle cx="60" cy="23" r="4" fill="#e23d74"/>${m=='bad'?'<path d="M34 58q6-6 12 0M74 58q6-6 12 0" stroke="#e23d74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M55 70q5-4 10 0" stroke="#11241f" stroke-width="2.5" fill="none" stroke-linecap="round"/>':m=='joy'?'<path d="M34 60q6-8 12 0M74 60q6-8 12 0" stroke="#e23d74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M53 66q7 8 14 0z" fill="#e23d74"/>':'<circle cx="40" cy="57" r="5" fill="#e23d74"/><circle cx="80" cy="57" r="5" fill="#e23d74"/><path d="M54 67q6 4 12 0" stroke="#11241f" stroke-width="2.5" fill="none" stroke-linecap="round"/>'}</svg>`;
 const miniTrain='<svg viewBox="0 0 38 22"><rect x="1" y="2" width="36" height="15" rx="5" fill="#0a6a55"/><rect x="1" y="11" width="36" height="3" fill="#e23d74"/><path d="M5 5h7v5H5zM15 5h7v5h-7zM25 5h8v5h-8z" fill="#e6f3ee"/><circle cx="10" cy="18" r="3" fill="#11241f"/><circle cx="28" cy="18" r="3" fill="#11241f"/></svg>';
@@ -75,12 +75,36 @@ let tts=null,voice=null,noVoice=false,ac=null,seq=0,cut=0;
 const hasSS='speechSynthesis' in window;
 const findV=()=>{if(!hasSS)return;const v=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));voice=v.find(x=>/kyoko|o-ren|nanami|google|haruka/i.test(x.name))||v[0]||null;if(voice)noVoice=false};
 if(hasSS){findV();speechSynthesis.addEventListener?.('voiceschanged',findV)}
-const canTalk=()=>!noVoice&&(hasSS||!!tts);
+/* recorded voice: one file per station, cut into clips. A media element also plays when an iPhone is set to silent. */
+const VCN='jptrain-voice',VX=new Map(),VPK=[],VM=new Map();let AU=null,auStop=null,auOn=false;
+const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=Math.imul(h^(c&255),0x01000193)>>>0;h=Math.imul(h^(c>>8),0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const clipOf=(t,who)=>{const k=P(t)+'|'+Y(t);return who=='男'&&VX.get(fnv('m'+k))||VX.get(fnv(k))};
+const voiceInit=v=>{VX.clear();VPK.length=0;for(const[n,f,b,c]of v){const i=VPK.push({n,f,b})-1;let o=0;for(const x of c.split(',')){const l=parseInt(x.slice(8),36);VX.set(x.slice(0,8),[i,o,l]);o+=l}}};
+const vcache=async()=>{try{return'caches'in window?await caches.open(VCN):null}catch(e){return null}};
+const packGet=async i=>{if(VM.has(i)){const b=VM.get(i);VM.delete(i);VM.set(i,b);return b}const f=VPK[i].f,c=await vcache();let r=c&&await c.match(f).catch(()=>null);
+ if(!r){r=await fetch(f);if(!r.ok)throw new Error('voice');if(c)try{await c.put(f,r.clone())}catch(e){}}
+ const b=await r.arrayBuffer();VM.set(i,b);if(VM.size>8)VM.delete(VM.keys().next().value);return b};
+const SIL='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA2AAVVVVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxcY6Ojo6Ojo6Ojo6Ojo6Oqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4///////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCQAAAAAAAAANgmVDCFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+const auInit=()=>{if(!AU){AU=new Audio();AU.preload='auto';AU.setAttribute('playsinline','')}return AU};
+const wake=()=>{if(auOn||!VX.size)return;auOn=true;loud();const a=auInit();if(a.src&&!a.src.startsWith('data:'))return;a.src=SIL;a.play().catch(()=>{auOn=false})};
+['touchend','click','keydown'].forEach(e=>addEventListener(e,wake,{capture:true,passive:true}));
+const playClip=async([i,o,l])=>{const me=seq,b=await packGet(i);if(me!=seq)return;const a=auInit(),u=URL.createObjectURL(new Blob([b.slice(o,o+l)],{type:'audio/mpeg'}));
+ return new Promise((ok,no)=>{const end=f=>{a.onended=a.onerror=null;auStop=null;URL.revokeObjectURL(u);f()};auStop=()=>{a.pause();end(ok)};a.onended=()=>end(ok);a.onerror=()=>end(()=>no(new Error('clip')));
+  a.src=u;const k=S.set.rate/.9;a.defaultPlaybackRate=a.playbackRate=k;a.preservesPitch=a.webkitPreservesPitch=true;a.play().catch(e=>{if(auStop)end(()=>no(e))})})};
+const packHave=async()=>{const c=await vcache();if(!c)return null;const s=new Set((await c.keys()).map(r=>new URL(r.url).pathname.split('/').pop()));return VPK.map(p=>s.has(p.f.split('/').pop()))};
+let dlOn=false;const packAll=async(ix,cb)=>{if(dlOn)return;dlOn=true;const c=await vcache();let n=0,bad=0;try{if(c)for(const i of ix){if(!dlOn)break;const f=VPK[i].f;try{if(!await c.match(f)){const r=await fetch(f);if(!r.ok)throw 0;await c.put(f,r)}n++}catch(e){if(++bad>3)break}cb?.(n,ix.length)}}finally{dlOn=false}return n==ix.length};
+const packTidy=async()=>{const c=await vcache();if(!c||!VPK.length)return;const ok=new Set(VPK.map(p=>p.f.split('/').pop()));for(const r of await c.keys())if(!ok.has(new URL(r.url).pathname.split('/').pop()))await c.delete(r)};
+const nmPack=()=>'name-'+(nmNow().t||'').charCodeAt(0).toString(16);
+const packCore=()=>{const w=new Set(['kana','travel','dialog','names',nmPack()]);return VPK.map((p,i)=>w.has(p.n)?i:-1).filter(i=>i>=0)};
+/* fetch a station's voice as soon as it is opened, so the first tap plays at once */
+const preload=id=>{const l=id[0],n=l=='T'?'travel':l=='A'?'kana':l=='K'?'keigo':id,i=VPK.findIndex(p=>p.n==n);if(i>=0&&!VM.has(i))packGet(i).catch(()=>{})};
+const canTalk=()=>!!VX.size||(!noVoice&&(hasSS||!!tts));
 /* words with several readings: send the kana so the voice matches what is shown */
 const AMB=new Set('角かど 辛から 明日あした 家いえ 空す 空あ 開あ 止や 止と 市場しじょう 鈍にぶ 施行しこう 施策しさく 発足ほっそく 世論よろん 経緯けいい 大雪おおゆき 仙山線せんざんせん 両替所りょうがえじょ 怒おこ 執着しゅうちゃく 免まぬが 年とし 宿やど 外そと 紅葉こうよう 避さ 気味ぎみ'.split(' '));
 /* iPhone: ask for the playback category so sound is not treated like a ringtone */
 const loud=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback'}catch(e){}};
-const sayOne=(s,who)=>new Promise((ok,no)=>{loud();
+const sayOne=async(s,who)=>{loud();const c=clipOf(s,who);if(c)try{return await playClip(c)}catch(e){if(e?.name=='NotAllowedError')throw e}return sayTTS(s,who)};
+const sayTTS=(s,who)=>new Promise((ok,no)=>{
  const viaClaude=()=>{if(!tts)return no(new Error(voice?'slow':'novoice'));tts.speak(Y(s),{rate:Math.max(.7,S.set.rate)}).then(ok,no)};
  findV();const vs=hasSS?speechSynthesis.getVoices():[];
  if(!hasSS||(vs.length&&!voice))return viaClaude();
@@ -88,7 +112,7 @@ const sayOne=(s,who)=>new Promise((ok,no)=>{loud();
  let go=false;const t=setTimeout(()=>{if(!go){speechSynthesis.cancel();viaClaude()}},tts?2500:7000);
  u.onstart=()=>{go=true;clearTimeout(t)};u.onend=()=>{clearTimeout(t);ok()};u.onerror=e=>{clearTimeout(t);if(e.error=='canceled'||e.error=='interrupted')return ok();if(!go)viaClaude();else ok()};
  window._u=u;if(Date.now()-cut<120)setTimeout(()=>speechSynthesis.speak(u),90);else speechSynthesis.speak(u)});
-const hush=()=>{seq++;if(hasSS&&(speechSynthesis.speaking||speechSynthesis.pending)){speechSynthesis.cancel();cut=Date.now()}try{tts?.stop()}catch(e){}$$('.spk.on,.play.on').forEach(b=>b.classList.remove('on'))};
+const hush=()=>{seq++;auStop?.();if(hasSS&&(speechSynthesis.speaking||speechSynthesis.pending)){speechSynthesis.cancel();cut=Date.now()}try{tts?.stop()}catch(e){}$$('.spk.on,.play.on').forEach(b=>b.classList.remove('on'))};
 const say=async(list,btn)=>{hush();const me=seq;if(typeof list=='string')list=[[null,list]];btn?.classList.add('on');
  try{for(const[w,t]of list){if(me!=seq)return;await sayOne(t,w)}}catch(e){if(me==seq&&e?.code!='stopped'){if(e?.message=='novoice'||e?.code=='not_granted'){noVoice=true;toast('找不到日文語音，可以到設定看「沒有聲音？」')}else toast('現在放不出聲音，請再按一次')}}
  btn?.classList.remove('on')};
@@ -184,18 +208,20 @@ const unitQs=(id,exam)=>{const l=lineOf(id);
  if(l=='A')return kanaQs(uI[id],exam);
  if(l=='T'){const u=uI[id],s=u.ph.map((p,i)=>[p,i]);if(exam&&!u.ph.some(p=>p.k=='H'))return shuf(s).map((x,i)=>tq(u,x[1],i%2?'mean':''));if(exam)return shuf([...pick(s.filter(x=>x[0].k=='S'),6),...pick(s.filter(x=>x[0].k=='H'),4)].map(x=>tq(u,x[1])));return shuf(s).map(x=>tq(u,x[1]))}
  if(l=='K'){const u=uI[id];return shuf([...u.quiz.map((q,i)=>kq(u,i)),...sortQ()])}
- const w=words(id),g=grams(id);if(exam)return shuf([...pick(w,l=='N2'||l=='N1'?8:7).map(v=>vq(v)),...g.map(x=>gq(x,'gap'))]);
+ const w=words(id),g=grams(id);if(exam)return shuf([...pick(w,g.length?l=='N2'||l=='N1'?8:7:10).map(v=>vq(v)),...g.map(x=>gq(x,'gap'))]);
  return[...shuf(w.map(v=>vq(v))),...shuf(g.map(x=>gq(x,Math.random()<.5?'tr':'mean')))]};
-const mockQs=l=>{const r=RD.filter(x=>x.lv==l);const tag=(a,s)=>a.map(q=>({...q,sec:s}));
- return[...tag(pick(VO.filter(v=>v.lv==l),12).map(v=>vq(v,v.rd&&(v.tv||Math.random()<.4)?'read':!v.tv&&v.cl?'cloze':v.tv?'read':'mean')),'文字語彙'),
- ...tag([...pick(GR.filter(g=>g.lv==l),8).map(g=>gq(g,'gap')),...pick(ST.map((s,i)=>[s,i]).filter(x=>x[0].lv==l),3).map(x=>sq(x[1]))],'文法'),
- ...tag(r.flatMap(x=>x.qs.map((q,i)=>rq(x,i))),'讀解'),...tag(LS.map((x,i)=>[x,i]).filter(x=>x[0].lv==l).map(x=>lq(x[1])),'聽解')]};
+const MK={N5:[12,8,3,3,7],N4:[12,8,3,3,8],N3:[14,10,4,4,10],N2:[12,8,3,3,6],N1:[12,8,3,3,6]};
+const spread=(a,n)=>{const g={};shuf(a).forEach(x=>(g[x[0].kind]=g[x[0].kind]||[]).push(x));const o=[],k=Object.values(g);for(let i=0;o.length<n&&k.some(x=>x.length);i++){const x=k[i%k.length].pop();if(x)o.push(x)}return o.sort((x,y)=>x[1]-y[1])};
+const mockQs=l=>{const[w,g,st,rd,ls]=MK[l],tag=(a,s)=>a.map(q=>({...q,sec:s})),at=A=>A.map((x,i)=>[x,i]).filter(x=>x[0].lv==l);
+ return[...tag(pick(VO.filter(v=>v.lv==l&&(v.rd||!v.tv)),w).map(v=>vq(v,v.rd&&(v.tv||Math.random()<.4)?'read':!v.tv&&v.cl?'cloze':'mean')),'文字語彙'),
+ ...tag([...pick(GR.filter(x=>x.lv==l),g).map(x=>gq(x,'gap')),...pick(at(ST),st).map(x=>sq(x[1]))],'文法'),
+ ...tag(spread(at(RD),rd).flatMap(([x])=>x.qs.map((q,i)=>rq(x,i))),'讀解'),...tag(spread(at(LS),ls).map(x=>lq(x[1])),'聽解')]};
 const placeQs=()=>[...pick(KA[0].items.concat(KA[1].items,KA[2].items),1),...pick(KA[8].items.concat(KA[9].items),1)].map(k=>({...aq(k,'kr'),sec:'A'})).concat(LV.flatMap(l=>[...pick(VO.filter(v=>v.lv==l&&(v.rd||(v.cl&&!v.tv))),3).map(v=>({...vq(v,v.rd&&(v.tv||!v.cl||Math.random()<.5)?'read':'cloze'),sec:l})),...pick(GR.filter(g=>g.lv==l),1).map(g=>({...gq(g,'gap'),sec:l}))]));
 
 /* ---------- views ---------- */
 let V={name:'learn'},run=null;const app=$('#app');
 const FULL=new Set(['run','cards','gram','dlg','pair','blitz','result','kana','rules','welcome']);
-const go=(name,o={},keep)=>{hush();V={name,...o};const h={learn:'learn',travel:'travel',play:'play',exam:'exam',find:'find',station:o.id}[name];if(h&&!keep){lastHash='#'+h;try{location.hash=h}catch(e){}}draw();scrollTo(0,0)};
+const go=(name,o={},keep)=>{hush();V={name,...o};if(name=='station')preload(o.id);const h={learn:'learn',travel:'travel',play:'play',exam:'exam',find:'find',station:o.id}[name];if(h&&!keep){lastHash='#'+h;try{location.hash=h}catch(e){}}draw();scrollTo(0,0)};
 let lastHash='';
 const VIEW={};
 const draw=()=>{nmApply();document.body.classList.toggle('full',FULL.has(V.name));document.body.classList.toggle('nofuri',!S.set.furi);
@@ -224,7 +250,11 @@ VIEW.learn=()=>{const d=due().length,l=S.line,n=nextSt(l),t=S.days[day()]||0,ten
  ${stamped(ten.id)||Object.keys(S.srs).length>150?'':`<button class="slim" data-do="open" data-x="${ten.id}"><span><b>要出國了？先學最常用的 10 句</b><small>有發音，也有可以給店員看的大字</small></span><i>${I.play}</i></button>`}
  <div class="lines" role="group" aria-label="選擇路線">${LK.map(k=>`<button data-l="${k}" data-do="line" data-x="${k}" aria-pressed="${k==l}"><i>${LN[k][1]}</i>${LN[k][0]}</button>`).join('')}</div>
  <p class="ldesc">${LN[l][2]}</p>
- <ol class="map" data-l="${l}">${stations(l).map(s=>{const ok=stamped(s.id),st=S.steps[s.id]||{},c=Object.keys(st).length;return`<li><button data-do="open" data-x="${s.id}"><span class="dot${ok?' done':n&&n.id==s.id?' here':''}"></span><span><h3 lang="ja">${esc(s.jp)}</h3><small>${num(s.id)}　${esc(s.zh)}</small></span>${ok?stamp(s,S.stamps[s.id].d):`<span class="prog">${c?'學習中':n&&n.id==s.id?'下一站':''}</span>`}</button></li>`}).join('')}</ol>`};
+ ${stMap(l,n)}`};
+const stRow=(s,n)=>{const ok=stamped(s.id),st=S.steps[s.id]||{},c=Object.keys(st).length;return`<li><button data-do="open" data-x="${s.id}"><span class="dot${ok?' done':n&&n.id==s.id?' here':''}"></span><span><h3 lang="ja">${esc(s.jp)}</h3><small>${num(s.id)}　${esc(s.zh)}</small></span>${ok?stamp(s,S.stamps[s.id].d):`<span class="prog">${c?'學習中':n&&n.id==s.id?'下一站':''}</span>`}</button></li>`};
+let chOpen={};addEventListener('click',e=>{const d=e.target.closest?.('.chs summary')?.parentNode;if(d)chOpen[d.dataset.k]=!d.open});const stMap=(l,n)=>{const a=stations(l),g=[];for(const s of a){const k=g[g.length-1];if(!k||(s.ch||'')!=k.t)g.push({t:s.ch||'',s:[s]});else k.s.push(s)}
+ const ol=x=>`<ol class="map" data-l="${l}">${x.map(s=>stRow(s,n)).join('')}</ol>`;if(g.length<2)return ol(a);
+ return`<div class="chs" data-l="${l}">${g.map((x,i)=>{const d=x.s.filter(s=>stamped(s.id)).length,k=l+i,o=chOpen[k]??(n?x.s.includes(n):!i),w=x.s.reduce((t,s)=>t+words(s.id).length,0);return`<details data-k="${k}"${o?' open':''}><summary><b>${esc(x.t)}</b><small>${x.s.length} 站，${w} 個單字</small><em>${d}／${x.s.length}</em><i style="--p:${d/x.s.length*100}%"></i></summary>${ol(x.s)}</details>`}).join('')}</div>`};
 const stamp=(s,d,cls='')=>{const l=lineOf(s.id),n=s.jp.length,fs=n<=3?25:n<=5?18:n<=7?13.5:11;const sh={A:'<path d="M60 6c12 0 18 10 18 18 8-5 20-4 26 6s1 21-7 25c8 4 13 15 7 25s-18 11-26 6c0 8-6 28-18 28s-18-20-18-28c-8 5-20 4-26-6s-1-21 7-25c-8-4-13-15-7-25s18-11 26-6c0-8 6-18 18-18z"/>',N5:'<path d="M60 5l50 26v36c0 24-22 40-50 48C32 107 10 91 10 67V31z"/><path d="M60 12l44 23v32c0 20-19 34-44 41-25-7-44-21-44-41V35z" stroke-width="1.6"/>',N4:'<path d="M10 38L60 6l50 32v70H10z"/><path d="M16 42l44-28 44 28v60H16z" stroke-width="1.6"/>',T:'<circle cx="60" cy="60" r="55"/><circle cx="60" cy="60" r="49" stroke-width="1.6"/>',N3:'<path d="M60 4l48 28v56l-48 28L12 88V32z"/><path d="M60 11l42 24.5v49L60 109 18 84.500V35.500z" stroke-width="1.6"/>',N2:'<rect x="7" y="7" width="106" height="106" rx="20"/><rect x="13" y="13" width="94" height="94" rx="15" stroke-width="1.6"/>',N1:'<path d="M38 5h44l33 33v44l-33 33H38L5 82V38z"/><path d="M41 12h38l29 29v38l-29 29H41L12 79V41z" stroke-width="1.6"/>',K:'<path d="M60 5c10 0 14 8 22 10s18 0 23 9 0 16 4 24 6 14 0 24-14 9-18 17-7 18-17 20-12-4-14-4-10 8-20 4-8-14-16-20S8 82 6 72s6-14 8-24 2-20 12-25 14 0 20-6 6-12 14-12z"/>'}[l];
  return`<svg class="stamp ${cls}" viewBox="0 0 120 120" role="img" aria-label="${esc(s.zh)}紀念章" style="transform:rotate(${(s.jp.charCodeAt(0)%13)-6}deg)"><g fill="none" stroke="currentColor" stroke-width="4">${sh}</g><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M42 45c-1-11 7-17 18-17s19 6 18 17z"/><path d="M52 29c-6-3-8-8-6-12 5 1 8 5 9 10M68 29c6-3 8-8 6-12-5 1-8 5-9 10"/></g><g fill="currentColor"><circle cx="54" cy="38" r="1.9"/><circle cx="66" cy="38" r="1.9"/></g><path d="M20 50h80M20 80h80" stroke="currentColor" stroke-width="1.6"/><text x="60" y="${65+fs*.34}" font-size="${fs}">${esc(s.jp)}</text><text x="60" y="94" font-size="10.5">${esc({T:'旅行',K:'敬語',A:'五十音'}[l]||l)} ${num(s.id)}</text><text x="60" y="105" font-size="8.500">${esc((d||'').replace(/-/g,'.'))}</text></svg>`};
 const bar=(t,x='back')=>`<div class="bar"><button class="ic" data-do="${x}" aria-label="返回">${I.back}</button><h2>${t}</h2></div>`;
@@ -242,10 +272,10 @@ VIEW.station=()=>{const id=V.id,s=uI[id],l=lineOf(id),a=stations(l),i=a.indexOf(
   more=`<div class="tip">${bun()}<p>${N(s.tip)}</p></div>${id=='T-6'||id=='T-12'?introBlk():''}<h2 class="sec">我要說</h2>${phList(id,p=>p.k=='S')}${s.ph.some(p=>p.k=='H')?`<h2 class="sec">我會聽到</h2>${phList(id,p=>p.k=='H')}`:''}`}
  else if(l=='K'){steps=row('p','prac','練習','邊做邊看解說')+row('e','exam','驗收','80 分以上蓋章','exam');
   more=`<div class="tip">${bun()}<p>${esc(s.intro)}</p></div><h2 class="sec">對照表</h2><div class="pad">${ktable(s)}</div><h2 class="sec">例句</h2><div class="gl">${s.ex.map(e=>exRow(e)).join('')}</div><h2 class="sec">容易弄錯的地方</h2><div class="facts">${s.notes.map(n=>`<p>${N(n)}</p>`).join('')}</div>`}
- else{const w=words(id),g=grams(id);steps=row('w','word','單字卡',`${w.length} 個單字，先猜再翻面`)+row('g','gram','文法解說',`${g.length} 個句型，每個都馬上試一題`)+row('p','prac','綜合練習','答錯會再出一次，附解說')+row('e','exam','驗收',`${l=='N2'||l=='N1'?12:10} 題，80 分以上蓋章`,'exam');
+ else{const w=words(id),g=grams(id);steps=row('w','word','單字卡',`${w.length} 個單字，先猜再翻面`)+(g.length?row('g','gram','文法解說',`${g.length} 個句型，每個都馬上試一題`):'')+row('p','prac','綜合練習','答錯會再出一次，附解說')+row('e','exam','驗收',`${unitQs(id,1).length} 題，80 分以上蓋章`,'exam');
   more=`${id=='N5-1'?introBlk():''}<h2 class="sec">這一站的內容</h2><div class="lk">${w.map(v=>vRow(v)).join('')}${g.map(x=>gRow(x)).join('')}</div>`}
  return bar(LN[l][0],'back')+sign+`<div class="steps" data-l="${l}">${steps}</div><div class="slot">${stamped(id)?stamp(s,ok.d):'<div class="empty">紀念章</div>'}<p>${stamped(id)?`${ok.d.replace(/-/g,'/')} 通過，最佳成績 ${ok.s} 分。`:ok?`上次最佳 ${ok.s} 分，差一點就能蓋章。`:'通過這一站的驗收，就能蓋上紀念章。'}</p></div>`+more};
-const DL={restaurant:'T-7',hotel:'T-6',ticket:'T-2',snow:'T-4',conbini:'T-8',drug:'T-11',souvenir:'T-9',street:'T-10'},WHO={'係員':'站員','駅員':'站員','フロント':'櫃台人員','薬剤師':'藥劑師','地元の人':'當地人'};
+const DL={restaurant:'T-7',hotel:'T-6',ticket:'T-2',snow:'T-4',conbini:'T-8',drug:'T-11',souvenir:'T-9',street:'T-10'},WHO={'係員':'站務員','駅員':'站務員','フロント':'櫃台人員','薬剤師':'藥劑師','地元の人':'當地人'};
 const TABI=()=>`<svg viewBox="0 0 24 24">${TAB[1][2]}</svg>`;
 const spk=(s,l='播放發音')=>`<button class="spk" data-do="say" data-s="${esc(s)}" aria-label="${l}">${I.spk}</button>`;
 const exRow=e=>`<div class="ex">${spk(e[0])}<div><p class="j" lang="ja">${X(e[0])}</p><p class="z">${esc(e[1])}</p></div></div>`;
@@ -364,12 +394,12 @@ setInterval(()=>{const now=Date.now();
 
 /* exam */
 VIEW.exam=()=>{const n=got(),t=total();return`<div class="page-h"><div><h1>驗收</h1><p>作答中不顯示對錯，結束後逐題檢討</p></div></div>
- <div class="lvs">${LV.map(l=>{const k=S.mock[l],m=MIN[l];return`<section class="lv" data-l="${l}"><div class="a"><b>${l}</b><div><strong>模擬驗收</strong>${mockN(l)} 題，限時 ${m} 分鐘${k?`<br>上次 ${k.pc}%，最佳 ${k.best}%`:''}</div></div>${k?`<div class="bars">${Object.entries(k.sec).map(([n,[a,b]])=>`<div><span>${n}</span><i style="--p:${a/b*100}%"></i><span>${a}／${b}</span></div>`).join('')}</div>`:''}<button class="go" data-do="mock" data-x="${l}">${k?'再測一次':'開始'}</button></section>`}).join('')}
+ <div class="lvs">${LV.map(l=>{const k=S.mock[l],m=MIN[l];return`<section class="lv" data-l="${l}"><div class="a"><b>${l}</b><div><strong>模擬驗收</strong>約 ${mockN(l)} 題，限時 ${m} 分鐘${k?`<br>上次 ${k.pc}%，最佳 ${k.best}%`:''}</div></div>${k?`<div class="bars">${Object.entries(k.sec).map(([n,[a,b]])=>`<div><span>${n}</span><i style="--p:${a/b*100}%"></i><span>${a}／${b}</span></div>`).join('')}</div>`:''}<button class="go" data-do="mock" data-x="${l}">${k?'再測一次':'開始'}</button></section>`}).join('')}
  <button class="btn gh" data-do="place">${S.place?`重新測程度（上次建議 ${S.place.lv=='A'?'五十音':S.place.lv}）`:'先測程度，約 5 分鐘'}</button></div>
- <h2 class="sec">印章簿　${n}／${t}</h2>${LK.map(l=>`<p class="ldesc" style="padding-bottom:8px;font-weight:700">${LN[l][0]}</p><div class="album">${stations(l).map(s=>stamped(s.id)?`<button data-do="open" data-x="${s.id}">${stamp(s,S.stamps[s.id].d)}</button>`:`<button data-do="open" data-x="${s.id}" class="empty">${num(s.id)}</button>`).join('')}</div>`).join('')}
+ <h2 class="sec">印章簿　${n}／${t}</h2>${LK.map(l=>`<details class="alb"${l==S.line?' open':''}><summary><b>${LN[l][0]}</b><em>${stations(l).filter(s=>stamped(s.id)).length}／${stations(l).length}</em></summary><div class="album">${stations(l).map(s=>stamped(s.id)?`<button data-do="open" data-x="${s.id}">${stamp(s,S.stamps[s.id].d)}</button>`:`<button data-do="open" data-x="${s.id}" class="empty">${num(s.id)}</button>`).join('')}</div></details>`).join('')}
  <h2 class="sec" id="cst">打卡紀念章　${chkFull()} 枚</h2><p class="ldesc">每打卡 7 天拿到一枚，不連續也算。${CS.length} 種圖案輪流出現。</p><div class="album">${Array.from({length:Math.max(CS.length,chkFull())},(_,i)=>i<chkFull()?`<button data-do="cword" data-x="${i}">${cstamp(i,chkDays()[i*7+6])}</button>`:`<button data-do="chkcard" class="empty">${(i+1)*7} 天</button>`).join('')}</div>
  <h2 class="sec">JLPT 考試須知</h2><div class="facts"><p><b>及格條件：</b>滿分 180 分。N5 要 80 分、N4 要 90 分、N3 要 95 分、N2 要 90 分、N1 要 100 分。</p><p><b>單科門檻：</b>N3 到 N1 的言語知識、讀解、聽解三科各要 19 分以上。N5 和 N4 是言語知識加讀解合計 38 分以上、聽解 19 分以上。有一科不到就不及格。</p><p><b>考試時間：</b>每年兩次，通常在 7 月和 12 月的第一個星期日。報名日期每年不同，請看台灣主辦單位語言訓練測驗中心的公告。</p><p><b>關於這裡的分級：</b>JLPT 沒有公布官方單字或文法清單，這裡依一般教材的分法整理，題目都是自編的，不是考古題。</p></div>`};
-const mockN=l=>12+Math.min(8,GR.filter(g=>g.lv==l).length)+Math.min(3,ST.filter(s=>s.lv==l).length)+RD.filter(r=>r.lv==l).length*2+LS.filter(x=>x.lv==l).length;
+const mockN=l=>{const[w,g,st,rd,ls]=MK[l];return w+g+st+Math.round(rd*2.2)+ls};
 
 /* lookup */
 let qF='',fF='all',nF=40;
@@ -447,7 +477,9 @@ VIEW.welcome=()=>`<div class="wel"><div class="top">${bun('joy')}<h1>要從哪�
 /* sheets */
 const sheet=h=>{const s=$('#sheet');s.innerHTML=`<div role="dialog" aria-modal="true">${h}</div>`;s.hidden=false;$('button',s)?.focus({preventScroll:true})};
 const closeS=()=>{$('#sheet').hidden=true};
-const settings=()=>sheet(`<h2>App 設定</h2>
+const mb=b=>b>1e6?(b/1e6).toFixed(b>1e7?0:1)+' MB':Math.ceil(b/1e3)+' KB';
+const vstat=async()=>{const h=await packHave(),e=$('#vst'),b=$('#vdl');if(!e)return;if(!h){e.textContent='這裡不能存語音，連網時可以播放';return}const need=VPK.filter((p,i)=>!h[i]),n=need.reduce((t,p)=>t+p.b,0);e.textContent=need.length?`已下載 ${h.length-need.length}／${h.length} 包，還有 ${mb(n)}`:`全部下載好了，沒網路也能聽`;b.hidden=!need.length;b.textContent=dlOn?'停止':'全部下載'};
+const settings=()=>(setTimeout(vstat,0),sheet(`<h2>App 設定</h2>
  <div class="setr"><span>漢字上方標假名<small>驗收的讀音題會自動隱藏</small></span><button class="sw" role="switch" aria-checked="${!!S.set.furi}" data-do="set" data-x="furi" aria-label="標假名"></button></div>
  <div class="setr"><span>標羅馬拼音<small>給還不熟假名的人，用在會話和 N5</small></span><button class="sw" role="switch" aria-checked="${!!S.set.ro}" data-do="set" data-x="ro" aria-label="標羅馬拼音"></button></div>
  <div class="setr"><span>放大文字</span><button class="sw" role="switch" aria-checked="${!!S.set.big}" data-do="set" data-x="big" aria-label="放大文字"></button></div>
@@ -455,8 +487,9 @@ const settings=()=>sheet(`<h2>App 設定</h2>
  <div class="setr"><span>音效</span><button class="sw" role="switch" aria-checked="${!!S.set.sfx}" data-do="set" data-x="sfx" aria-label="音效"></button></div>
  <div class="setr"><span>發音速度</span><div class="seg">${[[.7,'慢'],[.9,'普通'],[1.05,'自然']].map(([v,n])=>`<button data-do="rate" data-x="${v}" aria-pressed="${S.set.rate==v}">${n}</button>`).join('')}</div></div>
  <div class="setr"><span>每天題數</span><div class="seg">${[10,20,40].map(v=>`<button data-do="goal" data-x="${v}" aria-pressed="${S.set.goal==v}">${v}</button>`).join('')}</div></div>
+ ${VPK.length&&'caches'in window?`<div class="setr"><span>離線語音<small id="vst">讀取中</small></span><button class="btn gh nmb" id="vdl" data-do="vdl" hidden>全部下載</button></div>`:''}
  ${window.pwa?`<div class="setr"><span>檢查更新<small>目前版本：${esc(pwa.ver)}</small></span><button class="btn gh nmb" data-do="upd">檢查</button></div>`:''}
- <button class="btn gh" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">測試日文發音</button><button class="btn gh" data-do="nosound">沒有聲音？</button><button class="btn gh" data-do="welcome">重新選擇起點</button><claude-share hidden><button class="btn gh">分享這個 App</button></claude-share><button class="btn" data-do="close">完成</button>`);
+ <button class="btn gh" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">測試日文發音</button><button class="btn gh" data-do="nosound">沒有聲音？</button><button class="btn gh" data-do="welcome">重新選擇起點</button>${VX.size?`<p class="cred">發音是 AI 合成的日文語音，不是真人錄音。女聲使用「つくよみちゃんコーパス」（CV.夢前黎，tyc.rei-yumesaki.net）製作的語音模型，男聲使用 JVNV 語音模型（CC BY-SA 4.0）。</p>`:''}<p class="cred">五十音筆順圖來自 KanjiVG（CC BY-SA 3.0）。</p><claude-share hidden><button class="btn gh">分享這個 App</button></claude-share><button class="btn" data-do="close">完成</button>`));
 
 /* actions */
 const back=()=>{const f=V.from;if(V.name=='station'){return go(V.ret||'learn')}if(V.name=='dlg'){if(V.end){S.games['d:'+V.d.id]=Math.max(V.first,S.games['d:'+V.d.id]||0);save()}return f?go('station',{id:f}):go('travel')}go('learn')};
@@ -467,14 +500,15 @@ const step=(id,k)=>{const s=uI[id];
  if(k=='p')return start(s.zh,unitQs(id),{kind:'prac',id});
  return start(s.zh,unitQs(id,1),{kind:'unit',id,exam:1})};
 const nosound=()=>{findV();const has=!!voice||!!tts;sheet(`<h2>沒有聲音？</h2><p class="nmp"><b>日文語音：${has?'這台手機有':'這台手機沒有找到'}</b></p><ol class="fix">
-<li><b>關掉靜音模式</b>iPhone 請看側邊的靜音開關，或控制中心的鈴鐺圖示。靜音時按喇叭會亮，但聽不到。</li>
+<li><b>先連網聽一次</b>語音第一次播放要下載，連上網路再按一次喇叭。設定裡的「離線語音」可以一次下載好。</li>
+<li><b>關掉靜音模式</b>大部分發音在靜音時也聽得到。如果還是沒有，請關掉側邊的靜音開關，或控制中心的鈴鐺圖示。</li>
 <li><b>把音量調大</b>按喇叭之後，馬上按手機側邊的音量加大鍵。</li>
 <li><b>檢查藍牙</b>聲音可能跑到耳機或喇叭，先關掉藍牙再試。</li>
 <li><b>重新打開 App</b>把 App 往上滑掉，再打開一次。</li>
 ${has?'':'<li><b>安裝日文語音</b>iPhone：設定，輔助使用，朗讀的設定裡，聲音選日文並下載。Android：在設定搜尋「文字轉語音」，下載日文語音資料。</li>'}</ol>
 <button class="btn" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">再試一次</button><button class="btn gh" data-do="settings">回到設定</button>`)};
 const nmSave=n=>{const y=$('#sheet>div')?.scrollTop||0,sy=scrollY;nmE='';S.set.nm=n;save();if(!FULL.has(V.name))draw();else nmApply();scrollTo(0,sy);names();$('#sheet>div').scrollTop=y;if(canTalk())say(NM.intro[0][0])};
-const DO={chk:doChk,chkcard:()=>chkSheet(),cword:x=>{const s=CS[x%CS.length];toast(`${s[0]}（${s[1]}）：${s[2]}`);if(canTalk())say(`{${s[0]}|${s[1]}}`)},unfest:()=>{$('#fest')?.remove();closeS();if(V.name!='exam')go('exam');requestAnimationFrame(()=>$('#cst')?.scrollIntoView({behavior:calmM?'auto':'smooth',block:'start'}))},
+const DO={vdl:async()=>{if(dlOn){dlOn=false;return}const b=$('#vdl');const p=packAll(VPK.map((_,i)=>i),(n,t)=>{const e=$('#vst');if(e)e.textContent=`下載中 ${n}／${t}`});if(b)b.textContent='停止';const ok=await p;toast(ok?'語音全部下載好了':'下載停止了，之後可以再繼續');vstat()},chk:doChk,chkcard:()=>chkSheet(),cword:x=>{const s=CS[x%CS.length];toast(`${s[0]}（${s[1]}）：${s[2]}`);if(canTalk())say(`{${s[0]}|${s[1]}}`)},unfest:()=>{$('#fest')?.remove();closeS();if(V.name!='exam')go('exam');requestAnimationFrame(()=>$('#cst')?.scrollIntoView({behavior:calmM?'auto':'smooth',block:'start'}))},
  tab:x=>go(x),open:(x)=>{if(x)go('station',{id:x,ret:V.name=='station'?V.ret:V.name=='travel'||V.name=='exam'?V.name:'learn'})},line:x=>{S.line=x;save();const y=scrollY,l=$('.lines').scrollLeft;draw();$('.lines').scrollLeft=l;scrollTo(0,y)},
  back,step:x=>step(V.id,x),step2:x=>step(x,'e'),say:(x,b)=>say(b.dataset.s,b),settings,close:closeS,
  set:(x,b)=>{S.set[x]=S.set[x]?0:1;save();b.setAttribute('aria-checked',!!S.set[x]);document.body.classList.toggle('nofuri',!S.set.furi);if(x=='sfx')sfx('ok');if((x=='ro'||x=='big')&&!FULL.has(V.name)){const y=scrollY;draw();scrollTo(0,y)}},
@@ -491,7 +525,7 @@ const DO={chk:doChk,chkcard:()=>chkSheet(),cword:x=>{const s=CS[x%CS.length];toa
  ans:x=>{if(V.a!=null)return;const q=run.qs[run.i];answer(+x==q.a,+x)},next,
  tile:x=>{V.u=[...(V.u||[]),+x];sfx('tap');draw()},undo:()=>{V.u=(V.u||[]).slice(0,-1);draw()},tdone:()=>{const q=run.qs[run.i];if((V.u||[]).length<q.ans.length)return;answer(V.u.every((u,i)=>q.t[u]==q.ans[i]),0)},
  ear:(x,b)=>say(run.qs[run.i].ear,b),txt:()=>{V.txt=1;draw()},lplay:(x,b)=>{const q=run.qs[run.i];say([...q.lines,...(q.quick?q.ol.flatMap((o,i)=>[[null,['いち','に','さん'][i]+'。'],[q.lines[0][0]=='男'?'女':'男',o]]):[])],b)},
- flip:()=>{V.f=1;draw();if(canTalk())say(vI[V.list[V.i]].wr)},know:x=>{const w=V.list[V.i];learn('v:'+w,x=='1');if(x!='1'&&!V.again.includes(w)){V.again.push(w);V.list=[...V.list,w]}V.i++;V.f=0;if(V.i>=V.list.length){S.steps[V.id]={...S.steps[V.id],w:1};save();sfx('win');toast('單字卡看完了，接著看文法');return go('station',{id:V.id})}draw()},
+ flip:()=>{V.f=1;draw();if(canTalk())say(vI[V.list[V.i]].wr)},know:x=>{const w=V.list[V.i];learn('v:'+w,x=='1');if(x!='1'&&!V.again.includes(w)){V.again.push(w);V.list=[...V.list,w]}V.i++;V.f=0;if(V.i>=V.list.length){S.steps[V.id]={...S.steps[V.id],w:1};save();sfx('win');toast(grams(V.id).length?'單字卡看完了，接著看文法':'單字卡看完了，接著做練習');return go('station',{id:V.id})}draw()},
  gans:x=>{if(V.ans!=null)return;V.ans=+x;const g=gI[V.list[V.i]],ok=V.o[V.ans]==g.ex[1][1];learn('g:'+g.p,ok);sfx(ok?'ok':'no');const y=scrollY;draw();scrollTo(0,y);requestAnimationFrame(()=>scrollTo({top:document.body.scrollHeight,behavior:'smooth'}))},
  gnext:()=>{V.i++;if(V.i>=V.list.length){S.steps[V.id]={...S.steps[V.id],g:1};save();sfx('win');toast('文法看完了，來做綜合練習');return go('station',{id:V.id})}V.ans=null;V.o=gOpts(gI[V.list[V.i]]);hush();draw();scrollTo(0,0)},
  glo:x=>{const g=GLO[x];sheet(`<h2 lang="ja">${x}</h2><p style="font-size:17px">${g[0]}</p><p lang="ja" style="font-size:20px;font-weight:700;line-height:2">${R(g[1])}</p><button class="btn" data-do="close">知道了</button>`)},
@@ -518,14 +552,15 @@ const route=()=>{const h=location.hash.slice(1);lastHash='#'+h;if(uI[h])return g
 /* boot */
 const boot=async hot=>{try{
  const f=n=>fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error(n);return r.json()});
- let sk,rm;[KA,sk,rm,U,VO,GR,TR,KG,ST,RD,LS,DG,SO,NM]=await Promise.all(['kana','strokes','romaji','units','vocab','grammar','travel','keigo','star','reading','listening','dialog','sort','names'].map(f));
+ let sk,rm;[KA,sk,rm,U,VO,GR,TR,KG,ST,RD,LS,DG,SO,NM]=await Promise.all(['kana','strokes','romaji','units','vocab','grammar','travel','keigo','star','reading','listening','dialog','sort','names'].map(f));try{voiceInit(await f('voice'))}catch(e){}
  NSL=[];nmOn='';nmScan([TR,DG,NM.intro]);NRL=rm.filter(x=>x[0].includes(TK));
  SK=Object.fromEntries(sk);RO=Object.fromEntries(rm);[...KA,...U,...TR,...KG].forEach(u=>uI[u.id]=u);KA.forEach(u=>{(u.items||[]).forEach((k,i)=>{if(k.k){k.u=u.id;k.i=i;kI[k.k]=k;IDX['a:'+k.k]=()=>aq(k)}else IDX['a:'+k[0]]=()=>signQ(u,k)});u.qs?.forEach((q,i)=>IDX['p:'+i]=()=>spellQ(u,i))});VO.forEach((v,i)=>{v.i=i;v.lv=v.u.slice(0,2);vI[v.w]=v;IDX['v:'+v.w]=()=>vq(v)});GR.forEach(g=>{g.lv=g.u.slice(0,2);gI[g.p]=g;IDX['g:'+g.p]=()=>gq(g)});
  TR.forEach(u=>u.ph.forEach((p,i)=>IDX[`t:${u.id}:${i}`]=()=>tq(u,i)));KG.forEach(u=>u.quiz.forEach((q,i)=>IDX[`k:${u.id}:${i}`]=()=>kq(u,i)));ST.forEach((s,i)=>IDX['s:'+i]=()=>sq(i));RD.forEach((r,k)=>r.qs.forEach((q,i)=>IDX[`r:${k}:${i}`]=()=>rq(r,i)));LS.forEach((l,i)=>IDX['l:'+i]=()=>lq(i));
  if(hot?.run&&hot?.V?.name&&hot.V.name!='dlg'){run=hot.run;V=hot.V;draw()}else route();chkPop();
+ setTimeout(()=>{if(VPK.length&&navigator.onLine&&!navigator.connection?.saveData)packTidy().then(()=>packAll(packCore())).catch(()=>{})},5000);
  cloud();if(window.claude?.use)claude.use('tts').then(t=>{tts=t},()=>{});
 }catch(e){const l=$('#loading')||app;l.innerHTML='教材載入失敗，可能是網路不穩。<br><button class="btn" style="margin-top:16px" onclick="location.reload()">重新載入</button>'}};
 window.claude?.hot?.snapshot?.(()=>({V:FULL.has(V.name)&&V.name!='dlg'?V:null,run}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-if(location.hostname=='localhost')window.__t={get V(){return V},get run(){return run},get S(){return S},vq,gq,tq,kq,sq,rq,lq,aq,signQ,spellQ,get PAD(){return PAD},unitQs,mockQs,placeQs,share,clash,data:()=>({KA,SK,RO,U,VO,GR,TR,KG,ST,RD,LS,DG,SO,NM}),nmRoma,nmApply,P,Y,go,DO,distinct,chkSheet,fest,CS,streak};
+if(location.hostname=='localhost')window.__t={clipOf,VX,VPK,packAll,packHave,get V(){return V},get run(){return run},get S(){return S},vq,gq,tq,kq,sq,rq,lq,aq,signQ,spellQ,get PAD(){return PAD},unitQs,mockQs,placeQs,share,clash,data:()=>({KA,SK,RO,U,VO,GR,TR,KG,ST,RD,LS,DG,SO,NM}),nmRoma,nmApply,P,Y,go,DO,distinct,chkSheet,fest,CS,streak};
 }
