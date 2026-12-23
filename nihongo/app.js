@@ -103,7 +103,7 @@ const packCore=()=>{const w=new Set(['kana','travel','dialog','names',nmPack()])
 const preload=id=>{if(S.set.vs)return;const l=id[0],n=l=='T'?'travel':l=='A'?'kana':l=='K'?'keigo':id,w=l=='N'&&VO.find(v=>v.u==id),i=(w?clipOf(w.wr)?.[0]:null)??VPK.findIndex(p=>p.n==n);if(i>=0&&!VM.has(i))packGet(i).catch(()=>{})};
 const canTalk=()=>!!VX.size||(!noVoice&&(hasSS||!!tts));
 /* words with several readings: send the kana so the voice matches what is shown */
-const AMB=new Set('一日ついたち 丈夫じょうぶ 世論よろん 両替所りょうがえじょ 今こん 仙山線せんざんせん 免まぬが 十分じゅうぶん 執着しゅうちゃく 外そと 大雪おおゆき 家いえ 宿やど 巧たく 市場いちば 市場しじょう 年とし 怒いか 怒おこ 悪口わるくち 抱だ 方かた 施策しさく 施行しこう 日本人にほんじん 明日あした 止と 止や 毛け 気味ぎみ 水すい 汚よご 温泉行おんせんゆ 発足ほっそく 種たね 空あ 空す 紅葉こうよう 紅葉もみじ 経緯けいい 緩ゆる 表おもて 角かど 辛から 避さ 都と 鈍にぶ 開あ 頃ごろ 預あず 額ひたい'.split(' '));
+const AMB=new Set('一日ついたち 丈夫じょうぶ 世論よろん 両替所りょうがえじょ 今こん 仙山線せんざんせん 免まぬが 分ふん 十分じゅうぶん 執着しゅうちゃく 堪こら 塩水しおみず 外そと 大雪おおゆき 家いえ 宿やど 巧たく 市場いちば 市場しじょう 年とし 怒いか 怒おこ 悪口わるくち 抱だ 方かた 施策しさく 施行しこう 日本人にほんじん 日用品にちようひん 明日あした 止と 止や 毛け 気味ぎみ 水すい 汚よご 温泉行おんせんゆ 留とど 発足ほっそく 種たね 空あ 空す 紅葉こうよう 紅葉もみじ 経緯けいい 緩ゆる 脅おど 表おもて 角かど 辛から 避さ 都と 鈍にぶ 開あ 頃ごろ 預あず 額ひたい 鯨くじら'.split(' '));
 /* iPhone: ask for the playback category so sound is not treated like a ringtone */
 const loud=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback'}catch(e){}};
 const sayOne=async(s,who)=>{loud();s=nt(s);const c=clipOf(s,who);if(S.set.vs&&!noVoice)try{return await sayTTS(s,who)}catch(e){if(!c)throw e;noVoice=true;toast(e?.message=='novoice'?'這台手機沒有日文系統聲音，先用錄音播放':'系統聲音沒有回應，先用錄音播放')}if(c)try{return await playClip(c)}catch(e){if(e?.name=='NotAllowedError')throw e}return sayTTS(s,who)};
