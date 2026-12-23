@@ -1,0 +1,10 @@
+{
+  "name": "nihongo-reminder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "雪日語每日提醒：每天在設定的時間送出一則今日單字",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.45.0" },
+  "cloudflare": { "bindings": { "SUBS": { "description": "存放通知地址、提醒時間、時區和等級，不存名字或學習紀錄。" } } }
+}

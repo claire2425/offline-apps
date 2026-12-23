@@ -159,6 +159,8 @@
 - 語音是 AI 合成，不是真人錄音，共 7,948 段，存於 `nihongo/voice/`，由 `nihongo/data/voice.json` 索引。男女聲都以 [JVS corpus](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvs_corpus) 訓練的 ESPnet 模型（kan-bayashi，CC BY 4.0）產生。這些語音檔只供這個免費 App 使用，請勿另作語音素材散布，也不可用於商業用途。
 - 插畫（封面、列車、雪兔、App 圖示）都是這個 App 自製的原創圖，存於 `nihongo/img/`。
 - 假名筆順資料取自 [KanjiVG](https://kanjivg.tagaini.net/)（© Ulrich Apel，[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)），存於 `nihongo/data/strokes.json`，同樣以 CC BY-SA 3.0 釋出。
+- 每日提醒由 `nihongo-reminder/`（Cloudflare Worker）送出，單字清單在 `nihongo/push/`。服務只存通知地址、提醒時間、時區和等級，不存名字或學習紀錄。
+  [![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/claire2425/offline-apps/tree/main/nihongo-reminder)
 - 修改 `nihongo/` 裡的任何檔案後，要同時更改 `sw.js` 的 `VERSION`，已安裝的裝置才會更新。
 
 ---
@@ -202,6 +204,7 @@ offline-apps/
 │   ├── manifest.webmanifest
 │   └── icon-*.png
 ├── nihongo/                # 雪日語
+├── nihongo-reminder/       # 雪日語每日提醒（Cloudflare Worker）
 │   ├── index.html、app.css、app.js、pwa.js
 │   ├── data/               # 單字、文法、會話、敬語、讀解、聽力等教材
 │   ├── sw.js               # Service worker：離線快取

@@ -1,0 +1,10 @@
+{
+  // 雪日語每日提醒：Cloudflare Worker，每小時整點檢查一次
+  "name": "nihongo-reminder",
+  "main": "index.js",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "kv_namespaces": [{ "binding": "SUBS", "id": "00000000000000000000000000000000" }],
+  "triggers": { "crons": ["0 * * * *"] }
+}
