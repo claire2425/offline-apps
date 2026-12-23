@@ -221,7 +221,19 @@ const placeQs=()=>[...pick(KA[0].items.concat(KA[1].items,KA[2].items),1),...pic
 /* ---------- views ---------- */
 let V={name:'learn'},run=null;const app=$('#app');
 const FULL=new Set(['run','cards','gram','dlg','pair','blitz','result','kana','rules','welcome']);
-const go=(name,o={},keep)=>{hush();V={name,...o};if(name=='station')preload(o.id);const h={learn:'learn',travel:'travel',play:'play',exam:'exam',find:'find',station:o.id}[name];if(h&&!keep){lastHash='#'+h;try{location.hash=h}catch(e){}}draw();scrollTo(0,0)};
+/* iOS 26 can leave everything fixed to the screen a keyboard's height too high once the keyboard has closed (WebKit 297779).
+   Fields lose focus before they are removed; if the page is still left shifted, scroll 1 px and back, and until that works move the bars by the gap. */
+const typing=()=>{const a=document.activeElement;return!!a&&(a.tagName=='TEXTAREA'||a.tagName=='SELECT'||a.tagName=='INPUT')};
+const kbOff=()=>{if(typing())document.activeElement.blur()};
+const vv=window.visualViewport;let vvT=0,vvN=0,vvTouch=0;
+const vvFix=()=>{if(!vv)return;const st=document.documentElement.style,h=document.documentElement.clientHeight,gap=typing()||vv.scale>1.01?0:Math.round(vv.offsetTop+vv.height-Math.max(h,innerHeight));
+ if(gap<2){st.removeProperty('--vv');vvN=0;return}
+ st.setProperty('--vv',gap+'px');if(vvTouch||vvN>4)return;vvN++;const y=scrollY;scrollTo(0,y>0?y-1:1);requestAnimationFrame(()=>{scrollTo(0,y);vvSoon(120)})};
+const vvSoon=(ms=140)=>{clearTimeout(vvT);vvT=setTimeout(vvFix,ms)};
+if(vv){vv.addEventListener('resize',()=>vvSoon());vv.addEventListener('scroll',()=>vvSoon());addEventListener('scroll',()=>{if(vv.offsetTop>1||vvN)vvSoon()},{passive:true});
+ addEventListener('touchstart',()=>{vvTouch=1;vvN=0},{passive:true});for(const t of['touchend','touchcancel'])addEventListener(t,e=>{vvTouch=e.touches.length;vvSoon()},{passive:true});
+ addEventListener('focusout',()=>{vvN=0;vvSoon(350)});addEventListener('pageshow',()=>vvSoon())}
+const go=(name,o={},keep)=>{kbOff();hush();V={name,...o};if(name=='station')preload(o.id);const h={learn:'learn',travel:'travel',play:'play',exam:'exam',find:'find',station:o.id}[name];if(h&&!keep){lastHash='#'+h;try{location.hash=h}catch(e){}}draw();scrollTo(0,0)};
 let lastHash='';
 const VIEW={};
 const draw=()=>{nmApply();document.body.classList.toggle('full',FULL.has(V.name));document.body.classList.toggle('home',V.name=='learn');document.body.classList.toggle('nofuri',!S.set.furi);
@@ -466,11 +478,14 @@ VIEW.welcome=()=>`<div class="wel"><div class="top">${bun('joy')}<h1>要從哪�
  <button class="link" data-do="path" data-x="free">我自己選路線</button><button class="link" data-do="bk">我有備份碼，還原紀錄</button></div>`;
 
 /* sheets */
-const sheet=h=>{const s=$('#sheet');s.innerHTML=`<div role="dialog" aria-modal="true">${h}</div>`;s.hidden=false;$('button',s)?.focus({preventScroll:true})};
-const closeS=()=>{$('#sheet').hidden=true};
+const sheet=h=>{kbOff();const s=$('#sheet');s.innerHTML=`<div role="dialog" aria-modal="true">${h}</div>`;s.hidden=false;$('button',s)?.focus({preventScroll:true})};
+const closeS=()=>{kbOff();$('#sheet').hidden=true};
 const mb=b=>b>1e6?(b/1e6).toFixed(b>1e7?0:1)+' MB':Math.ceil(b/1e3)+' KB';
 const vstat=async()=>{const h=await packHave(),e=$('#vst'),b=$('#vdl');if(!e)return;if(!h){e.textContent='這裡不能存語音，連網時可以播放';return}const need=VPK.filter((p,i)=>!h[i]),n=need.reduce((t,p)=>t+p.b,0);e.textContent=need.length?`已下載 ${h.length-need.length}／${h.length} 包，還有 ${mb(n)}`:`全部下載好了，沒網路也能聽`;b.hidden=!need.length;b.textContent=dlOn?'停止':'全部下載'};
-const settings=()=>(setTimeout(vstat,0),sheet(`<h2>App 設定</h2>
+const remT={home:'要先用 Safari 加入主畫面，再從主畫面打開',deny:'通知被關掉了，請到手機「設定」打開雪日語的通知',none:'這個瀏覽器不支援通知'};
+const remDraw=async()=>{const u=window.pwa?.push;if(!u)return;const t=await u.state(),e=$('#rem');if(!e)return;const h=u.hour();e.hidden=false;
+ e.innerHTML=`<div class="setr"><span>每日提醒<small>${remT[t]||`每天 ${h}:00 通知你，附一個今日單字`}</small></span><button class="sw" role="switch" aria-checked="${t=='on'}" data-do="rem" data-x="${t}" aria-label="每日提醒"></button></div>${t=='on'?`<div class="setr"><label for="remh">提醒時間<small>依手機所在地的時間</small></label><select id="remh">${Array.from({length:18},(_,i)=>i+6).map(x=>`<option value="${x}"${x==h?' selected':''}>${x}:00</option>`).join('')}</select></div><div class="setr"><span>測試通知<small>按下後回到主畫面，等幾秒</small></span><button class="btn gh nmb" data-do="remt">傳一則</button></div>`:''}`};
+const settings=()=>(setTimeout(vstat,0),setTimeout(remDraw,0),sheet(`<h2>App 設定</h2>
  <div class="setr"><span>漢字上方標假名<small>驗收的讀音題會自動隱藏</small></span><button class="sw" role="switch" aria-checked="${!!S.set.furi}" data-do="set" data-x="furi" aria-label="標假名"></button></div>
  <div class="setr"><span>標羅馬拼音<small>給還不熟假名的人，用在會話和 N5</small></span><button class="sw" role="switch" aria-checked="${!!S.set.ro}" data-do="set" data-x="ro" aria-label="標羅馬拼音"></button></div>
  <div class="setr"><span>放大文字</span><button class="sw" role="switch" aria-checked="${!!S.set.big}" data-do="set" data-x="big" aria-label="放大文字"></button></div>
@@ -478,6 +493,7 @@ const settings=()=>(setTimeout(vstat,0),sheet(`<h2>App 設定</h2>
  <div class="setr"><span>音效</span><button class="sw" role="switch" aria-checked="${!!S.set.sfx}" data-do="set" data-x="sfx" aria-label="音效"></button></div>
  <div class="setr"><span>發音速度</span><div class="seg">${[[.7,'慢'],[.9,'普通'],[1.05,'自然']].map(([v,n])=>`<button data-do="rate" data-x="${v}" aria-pressed="${S.set.rate==v}">${n}</button>`).join('')}</div></div>
  <div class="setr"><span>每天題數</span><div class="seg">${[10,20,40].map(v=>`<button data-do="goal" data-x="${v}" aria-pressed="${S.set.goal==v}">${v}</button>`).join('')}</div></div>
+ <div id="rem" hidden></div>
  ${VPK.length&&'caches'in window?`<div class="setr"><span>離線語音<small id="vst">讀取中</small></span><button class="btn gh nmb" id="vdl" data-do="vdl" hidden>全部下載</button></div>`:''}
  ${window.pwa?`<div class="setr"><span>檢查更新<small>目前版本：${esc(pwa.ver)}</small></span><button class="btn gh nmb" data-do="upd">檢查</button></div>`:''}
  <div class="setr"><span>學習紀錄<small>換手機或重新加入主畫面前先備份</small></span><button class="btn gh nmb" data-do="bk">備份與還原</button></div>
@@ -509,7 +525,9 @@ const nosound=()=>{findV();const has=!!voice||!!tts;sheet(`<h2>沒有聲音？</
 ${has?'':'<li><b>安裝日文語音</b>iPhone：設定，輔助使用，朗讀的設定裡，聲音選日文並下載。Android：在設定搜尋「文字轉語音」，下載日文語音資料。</li>'}</ol>
 <button class="btn" data-do="say" data-s="こんにちは。{音声|おんせい}のテストです。">再試一次</button><button class="btn gh" data-do="settings">回到設定</button>`)};
 const nmSave=n=>{const y=$('#sheet>div')?.scrollTop||0,sy=scrollY;nmE='';S.set.nm=n;save();if(!FULL.has(V.name))draw();else nmApply();scrollTo(0,sy);names();$('#sheet>div').scrollTop=y;if(canTalk())say(NM.intro[0][0])};
-const DO={bk:()=>bkSheet(),bkcopy:async()=>{const t=bkCode||await bkMake();try{await navigator.clipboard.writeText(t);toast('備份碼複製好了，請貼到備忘錄')}catch(e){const a=$('#bkt');a.value=t;a.focus();a.select();let k=false;try{k=document.execCommand('copy')}catch(e){}toast(k?'備份碼複製好了，請貼到備忘錄':'請長按選取下面這串文字再複製')}},
+const DO={rem:async(x,b)=>{if(remT[x])return toast(remT[x]);if(b.disabled)return;b.disabled=true;const r=x=='on'?await pwa.push.off():await pwa.push.on(pwa.push.hour());toast(r=='ok'?(x=='on'?'每日提醒關掉了':`每天 ${pwa.push.hour()}:00 會提醒你`):r=='deny'?'沒有允許通知，所以還沒打開':r=='full'?'提醒人數已滿':'連不上提醒服務，請確認網路後再試');remDraw()},
+ remt:async(x,b)=>{b.disabled=true;toast(await pwa.push.test()=='ok'?'送出了，回到主畫面等幾秒':'沒有送成功，請確認網路後再試');b.disabled=false},
+ bk:()=>bkSheet(),bkcopy:async()=>{const t=bkCode||await bkMake();try{await navigator.clipboard.writeText(t);toast('備份碼複製好了，請貼到備忘錄')}catch(e){const a=$('#bkt');a.value=t;a.focus();a.select();let k=false;try{k=document.execCommand('copy')}catch(e){}toast(k?'備份碼複製好了，請貼到備忘錄':'請長按選取下面這串文字再複製')}},
  bkcheck:async()=>{const e=$('#bke');e.hidden=true;try{bkIn=await bkRead($('#bkt').value)}catch(x){e.textContent='這串備份碼讀不出來，請確認有完整貼上。';e.hidden=false;return}sheet(`<h2>要還原這份紀錄嗎？</h2><p>備份裡有：${bkInfo(bkIn)}。</p><p class="nmp" style="margin:0">現在這裡的紀錄（${bkInfo(S)}）會被取代。</p><button class="btn" data-do="bkgo">還原</button><button class="btn gh" data-do="bk">取消</button>`)},
  bkgo:()=>{if(!bkIn)return;const n=BLANK();S={...n,...bkIn,set:{...n.set,...bkIn.set}};bkIn=null;S.path=S.path||'x';save();closeS();go('learn');toast('紀錄還原好了')},vdl:async()=>{if(dlOn){dlOn=false;return}const b=$('#vdl');const p=packAll(VPK.map((_,i)=>i),(n,t)=>{const e=$('#vst');if(e)e.textContent=`下載中 ${n}／${t}`});if(b)b.textContent='停止';const ok=await p;toast(ok?'語音全部下載好了':'下載停止了，之後可以再繼續');vstat()},chk:doChk,chkcard:()=>chkSheet(),cword:x=>{const s=CS[x%CS.length];toast(`${s[0]}（${s[1]}）：${s[2]}`);if(canTalk())say(`{${s[0]}|${s[1]}}`)},unfest:()=>{$('#fest')?.remove();closeS();if(V.name!='exam')go('exam');requestAnimationFrame(()=>$('#cst')?.scrollIntoView({behavior:calmM?'auto':'smooth',block:'start'}))},
  tab:x=>go(x),open:(x)=>{if(x)go('station',{id:x,ret:V.name=='station'?V.ret:V.name=='travel'||V.name=='exam'?V.name:'learn'})},line:x=>{S.line=x;save();const y=scrollY,l=$('.lines').scrollLeft;draw();$('.lines').scrollLeft=l;scrollTo(0,y)},
@@ -542,6 +560,7 @@ const DO={bk:()=>bkSheet(),bkcopy:async()=>{const t=bkCode||await bkMake();try{a
  quit:()=>{if(V.name=='dlg'&&!V.end&&V.t==0&&!V.bad.length)return back();if((V.name=='run'&&run.log.length)||(V.name=='dlg'&&!V.end&&V.t))return sheet(`<h2>要離開嗎？</h2><p>${V.name=='run'&&run.exam?'這次的驗收不會計分。':'已經答過的題目會保留在複習進度裡。'}</p><div class="two"><button class="btn gh" data-do="leave">離開</button><button class="btn" data-do="close">繼續作答</button></div>`);DO.leave()},
  leave:()=>{closeS();const id=V.id||run?.id;if(V.name=='dlg')return V.from?go('station',{id:V.from}):go('travel');if(V.name=='pair'||V.name=='blitz'||(V.name=='run'&&run.kind=='game'))return go('play');if((V.name=='run'&&(run.kind=='unit'||run.kind=='prac'||run.kind=='signs')||V.name=='cards'||V.name=='gram'||V.name=='kana'||V.name=='rules')&&uI[id])return go('station',{id});if(V.name=='run'&&run.kind=='mock')return go('exam');go('learn')}};
 document.addEventListener('click',e=>{if(e.target.id=='sheet')return closeS();const b=e.target.closest('[data-do]');if(!b||b.disabled)return;e.preventDefault();DO[b.dataset.do]?.(b.dataset.x,b)});
+document.addEventListener('change',async e=>{if(e.target.id!='remh')return;const r=await pwa.push.on(+e.target.value);toast(r=='ok'?`改成每天 ${pwa.push.hour()}:00`:'沒有改成功，請確認網路後再試');remDraw()});
 document.addEventListener('input',e=>{if(e.target.id=='tq'){const w=!!qT;qT=e.target.value;if(w!=!!qT){draw();const i=$('#tq');i.focus();i.setSelectionRange(qT.length,qT.length)}else $('#tlist').innerHTML=tList()}if(e.target.id=='fq'){qF=e.target.value;nF=40;$('#flist').innerHTML=fList()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#show'))return DO.unshow();if(!$('#sheet').hidden)return closeS();if(FULL.has(V.name)&&V.name!='result')DO.quit();return}if(e.target.matches('input')||e.isComposing)return;
  if(/^[1-4]$/.test(e.key)){const b=$$('.opts button:not(:disabled)').find(b=>b.dataset.n==e.key);b?.click()}if(V.name=='blitz'&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))DO.ox(e.key=='ArrowLeft'?'1':'0');if(V.name=='cards'&&e.key==' '){e.preventDefault();if(!V.f)DO.flip()}});
