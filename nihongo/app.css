@@ -205,3 +205,4 @@ body.full .newv{display:none}
 .fest .fbun .bun{width:120px;height:auto}
 /* the gap iOS leaves under fixed bars after the keyboard closes, set by vvFix in app.js */
 #tabs,#sheet,#toast,.show,.fest,.newv{translate:0 var(--vv,0px)}
+#vsys{display:grid;gap:12px}.vsl{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.vsl button{padding:6px 8px;line-height:1.3;overflow-wrap:anywhere}

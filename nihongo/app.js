@@ -44,7 +44,7 @@ const miniTrain='<svg viewBox="0 0 38 22"><rect x="1" y="2" width="36" height="1
 const mark=ok=>ok?'<svg class="mk" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" stroke="var(--ok)"/></svg>':'<svg class="mk" viewBox="0 0 26 26"><path d="M5 5l16 16M21 5L5 21" stroke="var(--pink)"/></svg>';
 
 /* ---------- state ---------- */
-const KEY='nihongo-train-v1',BLANK=()=>({v:1,srs:{},stamps:{},steps:{},stars:{},days:{},games:{},mock:{},chk:{},place:null,line:'A',path:null,set:{furi:1,ro:0,big:0,rate:.9,sfx:1,goal:20},at:0});
+const KEY='nihongo-train-v1',BLANK=()=>({v:1,srs:{},stamps:{},steps:{},stars:{},days:{},games:{},mock:{},chk:{},place:null,line:'A',path:null,set:{furi:1,ro:0,big:0,rate:.9,sfx:1,goal:20,vs:0,vn:''},at:0});
 let S=BLANK();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v)S={...BLANK(),...o,set:{...BLANK().set,...o.set}}}catch(e){}
 let ref=null,timer=0;
 const merge=(a,b)=>{const m={...a,line:a.line,set:(b.at||0)>(a.at||0)?{...a.set,...b.set}:a.set,at:Math.max(a.at||0,b.at||0)};
@@ -73,8 +73,11 @@ const nextSt=l=>stations(l).find(s=>!stamped(s.id));
 /* ---------- audio ---------- */
 let tts=null,voice=null,noVoice=false,ac=null,seq=0,cut=0;
 const hasSS='speechSynthesis' in window;
-const findV=()=>{if(!hasSS)return;const v=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));voice=v.find(x=>/kyoko|o-ren|nanami|google|haruka/i.test(x.name))||v[0]||null;if(voice)noVoice=false};
-if(hasSS){findV();speechSynthesis.addEventListener?.('voiceschanged',findV)}
+const VPREF=/kyoko|o-ren|hattori|otoya|siri|nanami|keita|google|haruka|ichiro|ayumi/i;
+const jaV=()=>{if(!hasSS)return[];const s=new Set();return speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)&&!s.has(v.voiceURI)&&s.add(v.voiceURI)).sort((a,b)=>VPREF.test(b.name)-VPREF.test(a.name))};
+const vName=v=>v.name.replace(/^(Microsoft|Google)\s*/,'').replace(/\s*[(（].*$/,'').replace(/\s*(Online|Desktop|Mobile)?\s*-?\s*Japanese.*$/i,'').trim()||'日文';
+const findV=()=>{if(!hasSS)return;const v=jaV();voice=v.find(x=>x.voiceURI==S.set.vn)||v[0]||null;if(voice)noVoice=false};
+if(hasSS){findV();speechSynthesis.addEventListener?.('voiceschanged',()=>{findV();if($('#vsys'))vsDraw()})}
 /* recorded voice: one file per station, cut into clips. A media element also plays when an iPhone is set to silent. */
 const VCN='jptrain-voice',VX=new Map(),VPK=[],VM=new Map();let AU=null,auStop=null,auOn=false;
 const fnv=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=Math.imul(h^(c&255),0x01000193)>>>0;h=Math.imul(h^(c>>8),0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -97,18 +100,19 @@ const packTidy=async()=>{const c=await vcache();if(!c||!VPK.length)return;const 
 const nmPack=()=>'name-'+(nmNow().t||'').charCodeAt(0).toString(16);
 const packCore=()=>{const w=new Set(['kana','travel','dialog','names',nmPack()]);return VPK.map((p,i)=>w.has(p.n)?i:-1).filter(i=>i>=0)};
 /* fetch a station's voice as soon as it is opened, so the first tap plays at once */
-const preload=id=>{const l=id[0],n=l=='T'?'travel':l=='A'?'kana':l=='K'?'keigo':id,w=l=='N'&&VO.find(v=>v.u==id),i=(w?clipOf(w.wr)?.[0]:null)??VPK.findIndex(p=>p.n==n);if(i>=0&&!VM.has(i))packGet(i).catch(()=>{})};
+const preload=id=>{if(S.set.vs)return;const l=id[0],n=l=='T'?'travel':l=='A'?'kana':l=='K'?'keigo':id,w=l=='N'&&VO.find(v=>v.u==id),i=(w?clipOf(w.wr)?.[0]:null)??VPK.findIndex(p=>p.n==n);if(i>=0&&!VM.has(i))packGet(i).catch(()=>{})};
 const canTalk=()=>!!VX.size||(!noVoice&&(hasSS||!!tts));
 /* words with several readings: send the kana so the voice matches what is shown */
-const AMB=new Set('角かど 辛から 明日あした 家いえ 空す 空あ 開あ 止や 止と 市場しじょう 鈍にぶ 施行しこう 施策しさく 発足ほっそく 世論よろん 経緯けいい 大雪おおゆき 仙山線せんざんせん 両替所りょうがえじょ 怒おこ 執着しゅうちゃく 免まぬが 年とし 宿やど 外そと 紅葉こうよう 避さ 気味ぎみ'.split(' '));
+const AMB=new Set('一日ついたち 丈夫じょうぶ 世論よろん 両替所りょうがえじょ 今こん 仙山線せんざんせん 免まぬが 十分じゅうぶん 執着しゅうちゃく 外そと 大雪おおゆき 家いえ 宿やど 巧たく 市場いちば 市場しじょう 年とし 怒いか 怒おこ 悪口わるくち 抱だ 方かた 施策しさく 施行しこう 日本人にほんじん 明日あした 止と 止や 毛け 気味ぎみ 水すい 汚よご 温泉行おんせんゆ 発足ほっそく 種たね 空あ 空す 紅葉こうよう 紅葉もみじ 経緯けいい 緩ゆる 表おもて 角かど 辛から 避さ 都と 鈍にぶ 開あ 頃ごろ 預あず 額ひたい'.split(' '));
 /* iPhone: ask for the playback category so sound is not treated like a ringtone */
 const loud=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback'}catch(e){}};
-const sayOne=async(s,who)=>{loud();s=nt(s);const c=clipOf(s,who);if(c)try{return await playClip(c)}catch(e){if(e?.name=='NotAllowedError')throw e}return sayTTS(s,who)};
+const sayOne=async(s,who)=>{loud();s=nt(s);const c=clipOf(s,who);if(S.set.vs&&!noVoice)try{return await sayTTS(s,who)}catch(e){if(!c)throw e;noVoice=true;toast(e?.message=='novoice'?'這台手機沒有日文系統聲音，先用錄音播放':'系統聲音沒有回應，先用錄音播放')}if(c)try{return await playClip(c)}catch(e){if(e?.name=='NotAllowedError')throw e}return sayTTS(s,who)};
 const sayTTS=(s,who)=>new Promise((ok,no)=>{
  const viaClaude=()=>{if(!tts)return no(new Error(voice?'slow':'novoice'));tts.speak(Y(s),{rate:Math.max(.7,S.set.rate)}).then(ok,no)};
  findV();const vs=hasSS?speechSynthesis.getVoices():[];
  if(!hasSS||(vs.length&&!voice))return viaClaude();
- const u=new SpeechSynthesisUtterance(P(s.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,k,r)=>AMB.has(k+r)?r:m)).replace(/[〜]/g,''));u.lang='ja-JP';if(voice)u.voice=voice;u.rate=S.set.rate;u.pitch=who=='男'?.75:who=='女'?1.15:1;
+ const u=new SpeechSynthesisUtterance(P(s.replace(/\{([^|}]+)\|([^}]+)\}/g,(m,k,r)=>AMB.has(k+r)?r:m)).replace(/[〜]/g,''));const vm=/hattori|otoya|ichiro|keita/i,vf=/kyoko|o-ren|nanami|haruka|ayumi/i,o=who&&voice&&(who=='男'?vm:vf),pv=o&&!o.test(voice.name)?jaV().find(x=>o.test(x.name)):null,uv=pv||voice;
+ u.lang='ja-JP';if(uv)u.voice=uv;u.rate=S.set.rate;u.pitch=!who||pv||(o&&o.test(voice.name))?1:who=='男'?.75:1.15;
  let go=false;const t=setTimeout(()=>{if(!go){speechSynthesis.cancel();viaClaude()}},tts?2500:7000);
  u.onstart=()=>{go=true;clearTimeout(t)};u.onend=()=>{clearTimeout(t);ok()};u.onerror=e=>{clearTimeout(t);if(e.error=='canceled'||e.error=='interrupted')return ok();if(!go)viaClaude();else ok()};
  window._u=u;if(Date.now()-cut<120)setTimeout(()=>speechSynthesis.speak(u),90);else speechSynthesis.speak(u)});
@@ -486,12 +490,15 @@ const remT={home:'要先用 Safari 加入主畫面，再從主畫面打開',deny
 const remF={deny:'手機沒有允許通知。請到 iPhone「設定 → 通知 → 雪日語」打開，再試一次。',phone:'手機連不上 Apple 的通知服務。請換個網路（例如關掉 Wi-Fi，改用行動網路）再試一次。',full:'提醒人數已滿。'};let remE='',remO=0;
 const remDraw=async()=>{const u=window.pwa?.push;if(!u)return;const t=await u.state(),e=$('#rem');if(!e)return;const h=u.hour(),can=t=='on'||t=='off',w=u.pending();e.hidden=false;u.onsync=()=>{if($('#rem')&&!$('#sheet').hidden)remDraw()};
  e.innerHTML=`<div class="setr"><span>每日提醒<small>${remT[t]||(t=='on'?`每天 ${h}:00 通知你，附一個今日單字`:'每天通知你一次，附一個今日單字')}</small></span><button class="sw" role="switch" aria-checked="${t=='on'}" data-do="rem" data-x="${t}" aria-label="每日提醒"></button></div>${remE?`<p class="nme" id="reme">${esc(remE)}</p>`:''}${can?`<div class="setr"><span>提醒時間<small>${t=='on'&&w?'已經記下，正在等網路設定好':'依手機所在地的時間'}</small></span><button class="btn gh nmb" data-do="remo" aria-expanded="${!!remO}">${h}:00 ▾</button></div>${remO?`<div class="hrs" role="group" aria-label="選提醒時間">${Array.from({length:18},(_,i)=>i+6).map(x=>`<button data-do="remh" data-x="${x}" aria-pressed="${x==h}">${x}:00</button>`).join('')}</div>`:''}`:''}${t=='on'?`<div class="setr"><span>測試通知<small>按下後回到主畫面，等幾秒</small></span><button class="btn gh nmb" data-do="remt">傳一則</button></div>`:''}`};
-const settings=()=>(remE='',remO=0,setTimeout(vstat,0),setTimeout(remDraw,0),sheet(`<h2>App 設定</h2>
+const vsDraw=()=>{const e=$('#vsys');if(!e||!VX.size)return;findV();const v=jaV(),on=!!S.set.vs;e.innerHTML=`<div class="setr"><span>語音<small>${!on?'咬字和聲調比較自然，靜音時也聽得到':!v.length&&!tts?'這台手機沒有日文系統聲音，會改用錄音':'用手機內建的聲音，不用下載。偶爾會唸錯漢字，靜音時可能沒有聲音'}</small></span><div class="seg">${[[0,'錄音'],[1,'系統']].map(([k,n])=>`<button data-do="vs" data-x="${k}" aria-pressed="${on==!!k}">${n}</button>`).join('')}</div></div>${on&&v.length>1?`<div class="hrs vsl" role="group" aria-label="選系統聲音">${v.map(x=>`<button data-do="vn" data-x="${esc(x.voiceURI)}" aria-pressed="${x==voice}">${esc(vName(x))}</button>`).join('')}</div>`:''}`};
+const vsTry=()=>say('こんにちは。{音声|おんせい}のテストです。');
+const settings=()=>(remE='',remO=0,setTimeout(vstat,0),setTimeout(remDraw,0),setTimeout(vsDraw,0),sheet(`<h2>App 設定</h2>
  <div class="setr"><span>漢字上方標假名<small>驗收的讀音題會自動隱藏</small></span><button class="sw" role="switch" aria-checked="${!!S.set.furi}" data-do="set" data-x="furi" aria-label="標假名"></button></div>
  <div class="setr"><span>標羅馬拼音<small>給還不熟假名的人，用在會話和 N5</small></span><button class="sw" role="switch" aria-checked="${!!S.set.ro}" data-do="set" data-x="ro" aria-label="標羅馬拼音"></button></div>
  <div class="setr"><span>放大文字</span><button class="sw" role="switch" aria-checked="${!!S.set.big}" data-do="set" data-x="big" aria-label="放大文字"></button></div>
  <div class="setr"><span>自我介紹的姓氏<small>用在自我介紹和飯店對話</small></span><button class="btn gh nmb" data-do="names">${S.set.nm?`${esc(S.set.nm.t)}（${esc(S.set.nm.k)}）`:'選姓氏'}</button></div>
  <div class="setr"><span>音效</span><button class="sw" role="switch" aria-checked="${!!S.set.sfx}" data-do="set" data-x="sfx" aria-label="音效"></button></div>
+ <div id="vsys"></div>
  <div class="setr"><span>發音速度</span><div class="seg">${[[.7,'慢'],[.9,'普通'],[1.05,'自然']].map(([v,n])=>`<button data-do="rate" data-x="${v}" aria-pressed="${S.set.rate==v}">${n}</button>`).join('')}</div></div>
  <div class="setr"><span>每天題數</span><div class="seg">${[10,20,40].map(v=>`<button data-do="goal" data-x="${v}" aria-pressed="${S.set.goal==v}">${v}</button>`).join('')}</div></div>
  <div id="rem" hidden></div>
@@ -536,7 +543,7 @@ const DO={rem:async(x,b)=>{if(remT[x])return toast(remT[x]);if(b.disabled)return
  back,step:x=>step(V.id,x),step2:x=>step(x,'e'),say:(x,b)=>say(b.dataset.s,b),settings,close:closeS,
  set:(x,b)=>{S.set[x]=S.set[x]?0:1;save();b.setAttribute('aria-checked',!!S.set[x]);document.body.classList.toggle('nofuri',!S.set.furi);if(x=='sfx')sfx('ok');if((x=='ro'||x=='big')&&!FULL.has(V.name)){const y=scrollY;draw();scrollTo(0,y)}},
  upd:()=>window.pwa?.update(),nosound,names:()=>{nmE='';names()},nmode:x=>{const y=$('#sheet>div')?.scrollTop;nmM=+x;nmE='';names();$('#sheet>div').scrollTop=y||0},nset:x=>{const[t,j,o,k]=NM.list[x];nmSave({t,j:j||t,k:nmM?k:o})},nown:()=>{const t=$('#nmt').value.trim(),k=$('#nmk').value.trim();if(!t||!/^[ぁ-ゖァ-ヶー]+$/.test(k)){nmE='請填姓氏，唸法只能用平假名或片假名。';return names()}const e=NM.list.find(x=>x[0]==t||x[1]==t);nmSave({t,j:e?e[1]||e[0]:t,k})},
- rate:x=>{S.set.rate=+x;save();settings()},goal:x=>{S.set.goal=+x;save();settings();if(V.name=='learn')draw()},
+ vs:x=>{S.set.vs=+x;noVoice=false;save();vsDraw();vsTry()},vn:x=>{S.set.vn=x;save();vsDraw();vsTry()},rate:x=>{S.set.rate=+x;save();settings()},goal:x=>{S.set.goal=+x;save();settings();if(V.name=='learn')draw()},
  welcome:()=>{closeS();go('welcome',{},1)},path:x=>{S.path=x;S.set.ro=x=='zero'?1:S.set.ro;if(x=='zero'){S.line='A'}save();if(x=='some')return DO.place();if(x=='trip'){S.line='T';save();return go('station',{id:'T-0',ret:'learn'})}go('learn');chkPop()},
  chart:()=>{fF='a';go('find')},kh:x=>{KT=x;draw()},
  knext:()=>{const s=uI[V.id];if(V.i+1>=s.items.length){S.steps[V.id]={...S.steps[V.id],w:1};save();sfx('win');toast('看完了，接著做練習');return go('station',{id:V.id})}go('kana',{id:V.id,i:V.i+1},1);if(canTalk())say(s.items[V.i].v)},kprev:()=>{if(V.i)go('kana',{id:V.id,i:V.i-1},1)},kgo:x=>{const[i,n]=x.split(':');go('kana',{id:i,i:+n},1);if(canTalk())say(uI[i].items[+n].v)},replay:()=>PAD?.play(),wclear:()=>PAD?.reset(),wshow:()=>{PAD?.play();PAD&&(PAD.peek=1)},
