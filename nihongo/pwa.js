@@ -1,5 +1,5 @@
 // Offline support. A new version is fetched in the background and shown as soon as it is ready.
-const BUILD = '2026/12/24 08:24';
+const BUILD = '2026/12/24 09:04';
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, had = !!sw.controller;
   let reg = null, last = 0, touched = false, asked = false, ready = false;
@@ -48,6 +48,8 @@ if ('serviceWorker' in navigator) {
   const keep = o => { try { localStorage.setItem(K, JSON.stringify({ ...mem(), ...o })); } catch (e) { /* storage may be blocked */ } };
   const post = (path, b) => fetch(PUSH.url + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: AbortSignal.timeout(30000) });
   const level = () => { try { const l = JSON.parse(localStorage.getItem('nihongo-train-v1')).line; return /^N[1-5]$/.test(l) ? l : l === 'K' ? 'N4' : 'N5'; } catch (e) { return 'N5'; } };
+  // The service worker cannot read localStorage, so it gets its own copy: with it, it can move the reminder to a new time zone without the app being opened.
+  const note = t => { if (!('caches' in window)) return; caches.open('reminder-state').then(c => t ? c.put('state', new Response(JSON.stringify({ url: PUSH.url, b: JSON.parse(t) }))) : c.delete('state')).catch(() => {}); };
   const pack = (s, h) => { const j = s.toJSON(); return { e: s.endpoint, p: j.keys.p256dh, a: j.keys.auth, h, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lv: level() }; };
   const ios = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // The key is part of the app and the registration is looked up in advance: on iPhone nothing may come between the tap and the request.
@@ -88,6 +90,7 @@ if ('serviceWorker' in navigator) {
     // Giving up the address stops the reminders by itself, so a slow network never keeps the switch on.
     async off() {
       keep({ on: 0, sent: '', wait: 0 });
+      note('');
       clearTimeout(push.t);
       try {
         const s = await (await sw.ready).pushManager.getSubscription();
@@ -114,6 +117,7 @@ if ('serviceWorker' in navigator) {
           if (JSON.parse(t).h !== push.hour()) return push.sync(); // changed again meanwhile
           keep({ sent: t });
         }
+        note(t);
         keep({ wait: 0 });
         if (push.onsync) push.onsync();
         return 'ok';
