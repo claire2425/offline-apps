@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅途故事本</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="旅途故事本">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfbf8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1916">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfbf8,#1a1916);--ink:light-dark(#26241f,#f1ede4);--mute:light-dark(#5b564d,#b9b2a5);--act:light-dark(#4a633f,#a7b998);--bad:light-dark(#9c2f22,#f0958a)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:24em;margin:auto;padding:16vh 24px 40px}img{width:76px;height:76px;border-radius:18px}
+h1{font-size:1.7rem;margin:14px 0 4px;line-height:1.3}p{margin:0 0 22px;color:var(--mute)}
+label{display:block;font-weight:700;margin-bottom:6px}
+input,button{font:inherit;width:100%;min-height:52px;border-radius:14px}
+input{padding:8px 14px;border:1.5px solid var(--mute);background:none;color:inherit;font-size:1.15rem;letter-spacing:.04em}
+button{margin-top:14px;border:0;background:var(--act);color:var(--bg);font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+#msg{margin-top:12px;min-height:3.4em;color:var(--bad)}:focus-visible{outline:3px solid #e3bf74;outline-offset:2px}
+</style></head><body>
+<main id="lock" hidden><img src="icon-192.png" alt=""><h1>旅途故事本</h1><p>輸入一次通行碼，這支手機就會記住，之後沒有網路也能直接打開。</p>
+<form id="f"><label for="pw">通行碼</label><input id="pw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+<button type="submit" id="go">打開</button><div id="msg" role="alert"></div></form></main>
+<script>
+(()=>{
+const KEY='stories-key',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const derive=async pw=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:un('U3Gj8XBgEjZIrw7Eieq+hQ=='),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),256));
+const open=async raw=>{
+  let d;try{const r=await fetch('book.enc');if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer())}catch{throw new Error('net')}
+  let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),d.subarray(12))}catch{throw new Error('key')}
+  return new TextDecoder().decode(t)};
+const show=h=>{document.open();document.write(h);document.close()};
+const NET='故事讀不到。第一次打開需要網路，連上以後再試一次。';
+const ask=m=>{$('lock').hidden=false;$('msg').textContent=m||''};
+$('f').addEventListener('submit',async e=>{e.preventDefault();$('go').disabled=true;$('go').textContent='正在打開';$('msg').textContent='';
+  try{const k=await derive($('pw').value.toLowerCase().replace(/[^a-z]/g,'')),h=await open(k);try{localStorage.setItem(KEY,btoa(String.fromCharCode(...k)))}catch{}show(h)}
+  catch(x){$('msg').textContent=x.message==='net'?NET:'通行碼不對，再看一次有沒有打錯。';$('go').disabled=false;$('go').textContent='打開'}});
+let s=null;try{s=localStorage.getItem(KEY)}catch{}
+if(!s)return ask();
+open(un(s)).then(show,x=>{if(x.message==='net')return ask(NET);try{localStorage.removeItem(KEY)}catch{}ask()});
+})();
+</script></body></html>

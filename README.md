@@ -1,12 +1,13 @@
 # offline-apps
 
-三個可以加到手機主畫面或電腦桌面、開過一次後就能離線使用的網頁 App。
+四個可以加到手機主畫面或電腦桌面、開過一次後就能離線使用的網頁 App。
 
 | App | 網址 | 公開程度 |
 | --- | --- | --- |
 | 普通重機考照練習 | <https://claire2425.github.io/offline-apps/moto/> | 公開，任何人都能使用 |
 | 雪日語 | <https://claire2425.github.io/offline-apps/nihongo/> | 公開，任何人都能使用 |
 | STAT0043 讀本 | <https://claire2425.github.io/offline-apps/stat0043/> | 內容加密，需要通行碼（原因見[下方說明](#stat0043-讀本為什麼不公開)） |
+| 旅途故事本 | <https://claire2425.github.io/offline-apps/stories/> | 內容加密，需要通行碼（見[下方說明](#旅途故事本)） |
 
 網站根目錄（`/offline-apps/`）會直接轉到考照練習。
 
@@ -193,6 +194,16 @@
 
 ---
 
+## 旅途故事本
+
+個人旅行用的景點故事，只給自己和同行的人看，所以整本加密。網址是公開的，沒有通行碼只會看到輸入畫面。
+
+- 內容用 **AES-GCM（256 位元）** 加密成 `stories/book.enc`，金鑰由通行碼經 **PBKDF2-SHA256、600,000 次迭代** 導出。通行碼和原始內容都不在這個 repo 裡。
+- 有網路時打開並加到主畫面，**再從主畫面圖示打開一次**、輸入通行碼，看到「整本存好了」之後就能離線使用。
+- 勾選和筆記只存在那台裝置的那個入口，不會上傳。
+
+---
+
 ## 檔案結構
 
 ```
@@ -213,6 +224,12 @@ offline-apps/
 │   ├── sw.js               # Service worker：離線快取
 │   ├── manifest.webmanifest
 │   └── icon-*.png
+├── stories/                # 旅途故事本（加密）
+│   ├── index.html          # 通行碼解鎖頁
+│   ├── book.enc            # 加密後的內容
+│   ├── sw.js
+│   ├── manifest.webmanifest
+│   └── icon-*.png
 └── stat0043/               # STAT0043 讀本（加密）
     ├── index.html          # 通行碼解鎖頁
     ├── reader-v7.enc       # 加密後的讀本
@@ -221,4 +238,4 @@ offline-apps/
     └── icon-*.png
 ```
 
-三個 App 都是純靜態檔案，不收集任何使用資料。唯一的例外是雪日語的「每日提醒」：打開後，通知地址、提醒時間、時區和等級會存在 `nihongo-reminder/` 的 Cloudflare Worker，關掉提醒就會刪除。
+四個 App 都是純靜態檔案，不收集任何使用資料。唯一的例外是雪日語的「每日提醒」：打開後，通知地址、提醒時間、時區和等級會存在 `nihongo-reminder/` 的 Cloudflare Worker，關掉提醒就會刪除。
