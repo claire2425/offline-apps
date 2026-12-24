@@ -1,5 +1,5 @@
 // Offline support. A new version is fetched in the background and shown as soon as it is ready.
-const BUILD = '2026/12/24 00:48';
+const BUILD = '2026/12/24 08:24';
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, had = !!sw.controller;
   let reg = null, last = 0, touched = false, asked = false, ready = false;
